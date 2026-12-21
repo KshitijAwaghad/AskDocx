@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { UploadPanel } from "@/components/dashboard/UploadPanel";
+import { DeleteDocumentButton } from "@/components/dashboard/DeleteDocumentButton";
 
 interface DocumentRow {
   id: string;
@@ -8,6 +10,8 @@ interface DocumentRow {
   file_type: "pdf" | "txt" | "md";
   file_size_bytes: number;
   status: "pending" | "processing" | "ready" | "failed";
+  page_count: number | null;
+  error_message: string | null;
   created_at: string;
 }
 
@@ -26,7 +30,9 @@ export default async function DashboardPage() {
   if (supabase) {
     const { data, error } = await supabase
       .from("documents")
-      .select("id, title, file_name, file_type, file_size_bytes, status, created_at")
+      .select(
+        "id, title, file_name, file_type, file_size_bytes, status, page_count, error_message, created_at"
+      )
       .order("created_at", { ascending: false });
 
     if (error) {
@@ -52,9 +58,11 @@ export default async function DashboardPage() {
         </div>
 
         <span className="rounded-md border border-border-subtle bg-subtle px-3 py-1.5 font-mono text-xs text-ink-muted">
-          Upload enabled in Milestone 4
+          {documents.length} document{documents.length === 1 ? "" : "s"}
         </span>
       </div>
+
+      <UploadPanel />
 
       {queryError && (
         <div
@@ -63,9 +71,15 @@ export default async function DashboardPage() {
         >
           <p className="font-medium">Database schema not applied yet</p>
           <p className="mt-1 text-ink-secondary">
-            Run <code className="font-mono text-xs">supabase/migrations/0001_initial_schema.sql</code>{" "}
-            in your Supabase SQL Editor to create the <code className="font-mono text-xs">documents</code>{" "}
-            table and RLS policies. ({queryError})
+            Run{" "}
+            <code className="font-mono text-xs">
+              supabase/migrations/0001_initial_schema.sql
+            </code>{" "}
+            and{" "}
+            <code className="font-mono text-xs">
+              0002_storage_and_pages.sql
+            </code>{" "}
+            in your Supabase SQL Editor. ({queryError})
           </p>
         </div>
       )}
@@ -82,9 +96,8 @@ export default async function DashboardPage() {
             Your reading desk is empty
           </h2>
           <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-ink-secondary">
-            Direct signed-URL uploads for PDFs and Markdown notes will be wired
-            up in Milestone 4. Meanwhile, your session and Row-Level Security
-            boundaries are active.
+            Upload a PDF, TXT, or Markdown file above to extract its pages into
+            your private workspace.
           </p>
           <div className="mt-6">
             <Link
@@ -104,28 +117,47 @@ export default async function DashboardPage() {
               <tr>
                 <th className="px-4 py-3">Document</th>
                 <th className="px-4 py-3">Type</th>
+                <th className="px-4 py-3">Pages</th>
                 <th className="px-4 py-3">Size</th>
                 <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3">Uploaded</th>
+                <th className="px-4 py-3 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border-subtle">
               {documents.map((doc) => (
                 <tr key={doc.id} className="hover:bg-subtle/30">
-                  <td className="px-4 py-3 font-medium text-ink">
-                    {doc.title}
+                  <td className="px-4 py-3">
+                    <p className="font-medium text-ink">{doc.title}</p>
+                    {doc.error_message && (
+                      <p className="mt-0.5 text-xs text-[var(--status-danger)]">
+                        {doc.error_message}
+                      </p>
+                    )}
                   </td>
                   <td className="px-4 py-3 font-mono text-xs uppercase text-ink-secondary">
                     {doc.file_type}
                   </td>
                   <td className="px-4 py-3 font-mono text-xs text-ink-secondary">
+                    {doc.page_count ?? "—"}
+                  </td>
+                  <td className="px-4 py-3 font-mono text-xs text-ink-secondary">
                     {formatBytes(doc.file_size_bytes)}
                   </td>
-                  <td className="px-4 py-3 font-mono text-xs text-accent">
-                    {doc.status}
+                  <td className="px-4 py-3 font-mono text-xs">
+                    <span
+                      className={
+                        doc.status === "failed"
+                          ? "text-[var(--status-danger)]"
+                          : doc.status === "ready"
+                            ? "text-accent"
+                            : "text-ink-muted"
+                      }
+                    >
+                      {doc.status}
+                    </span>
                   </td>
-                  <td className="px-4 py-3 font-mono text-xs text-ink-muted">
-                    {new Date(doc.created_at).toLocaleDateString()}
+                  <td className="px-4 py-3 text-right">
+                    <DeleteDocumentButton documentId={doc.id} title={doc.title} />
                   </td>
                 </tr>
               ))}
