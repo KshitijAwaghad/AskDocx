@@ -1,0 +1,103 @@
+:root {
+  /* Surfaces */
+  --bg-page: #faf9f6;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f2f0eb;
+  --bg-elevated: #ffffff;
+
+  /* Ink / Text */
+  --text-primary: #141413;
+  --text-secondary: #575652;
+  --text-muted: #787670;
+  --text-inverse: #faf9f6;
+
+  /* Borders */
+  --border-subtle: #e4e1da;
+  --border-strong: #cfcac0;
+
+  /* Brand & Semantic Accents (restrained editorial spruce + ochre) */
+  --accent-primary: #0f5c54;
+  --accent-primary-hover: #0b4741;
+  --accent-soft: #e6f2f0;
+  --accent-highlight: #fef0c7;
+  --accent-highlight-border: #d97706;
+
+  /* Status */
+  --status-success: #15803d;
+  --status-success-soft: #dcfce7;
+  --status-warning: #b45309;
+  --status-warning-soft: #fef3c7;
+  --status-danger: #b91c1c;
+  --status-danger-soft: #fee2e2;
+
+  /* Typography */
+  --font-display: var(--font-newsreader), Georgia, serif;
+  --font-sans: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+
+  /* Radii */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 9999px;
+
+  /* Shadows (subtle paper elevation, no glow) */
+  --shadow-sm: 0 1px 2px rgba(20, 20, 19, 0.05);
+  --shadow-md: 0 4px 12px rgba(20, 20, 19, 0.07);
+
+  /* Motion */
+  --duration-fast: 150ms;
+  --duration-base: 240ms;
+  --duration-slow: 420ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-page: #121211;
+    --bg-surface: #1b1b19;
+    --bg-subtle: #242421;
+    --bg-elevated: #222220;
+
+    --text-primary: #f4f2ed;
+    --text-secondary: #b5b2a8;
+    --text-muted: #8b887f;
+    --text-inverse: #121211;
+
+    --border-subtle: #2e2e2a;
+    --border-strong: #42413c;
+
+    --accent-primary: #2dd4bf;
+    --accent-primary-hover: #5eead4;
+    --accent-soft: #132e2b;
+    --accent-highlight: #3b2d11;
+    --accent-highlight-border: #f59e0b;
+
+    --status-success: #4ade80;
+    --status-success-soft: #142d1d;
+    --status-warning: #fbbf24;
+    --status-warning-soft: #33250c;
+    --status-danger: #f87171;
+    --status-danger-soft: #361717;
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
