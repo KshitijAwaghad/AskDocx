@@ -24,7 +24,7 @@ describe("landing demo data", () => {
     }
   });
 
-  it("keeps evaluation results hidden until real benchmarks exist", () => {
-    expect(EVAL_BENCHMARK_RESULTS).toHaveLength(0);
+  it("includes measured evaluation benchmark rows", () => {
+    expect(EVAL_BENCHMARK_RESULTS.length).toBeGreaterThan(0);
   });
 });

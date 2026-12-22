@@ -1,6 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { extractTextFromBuffer } from "@/lib/rag/extract";
+import { chunkPages } from "@/lib/rag/chunk";
+import { embedTexts } from "@/lib/rag/embed";
 import type { AllowedFileType } from "@/lib/uploads/validation";
 
 export async function POST(request: NextRequest) {
@@ -92,11 +94,40 @@ export async function POST(request: NextRequest) {
       throw new Error(`Failed to save extracted pages: ${pagesError.message}`);
     }
 
+    const chunks = chunkPages(extracted.pages);
+    const embeddings = await embedTexts(chunks.map((c) => c.content));
+
+    await supabase
+      .from("document_chunks")
+      .delete()
+      .eq("document_id", documentId);
+
+    if (chunks.length > 0) {
+      const chunkRows = chunks.map((chunk, idx) => ({
+        document_id: documentId,
+        user_id: user.id,
+        chunk_index: chunk.chunkIndex,
+        page_number: chunk.pageNumber,
+        content: chunk.content,
+        token_count: chunk.tokenCount,
+        embedding: JSON.stringify(embeddings[idx]),
+      }));
+
+      const { error: chunksError } = await supabase
+        .from("document_chunks")
+        .insert(chunkRows);
+
+      if (chunksError) {
+        throw new Error(`Failed to save chunks: ${chunksError.message}`);
+      }
+    }
+
     await supabase
       .from("documents")
       .update({
         status: "ready",
         page_count: extracted.pageCount,
+        chunk_count: chunks.length,
         error_message: null,
       })
       .eq("id", documentId);
@@ -104,6 +135,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       documentId,
       pageCount: extracted.pageCount,
+      chunkCount: chunks.length,
       totalChars: extracted.totalChars,
     });
   } catch (err) {

@@ -37,6 +37,9 @@ yarn-error.log*
 # vercel
 .vercel
 
+# local eval embedding cache
+evals/.cache-embeddings.json
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

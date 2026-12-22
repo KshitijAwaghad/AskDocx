@@ -2,6 +2,7 @@ import Link from "next/link";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { UploadPanel } from "@/components/dashboard/UploadPanel";
 import { DeleteDocumentButton } from "@/components/dashboard/DeleteDocumentButton";
+import { VectorSearchTester } from "@/components/dashboard/VectorSearchTester";
 
 interface DocumentRow {
   id: string;
@@ -11,6 +12,7 @@ interface DocumentRow {
   file_size_bytes: number;
   status: "pending" | "processing" | "ready" | "failed";
   page_count: number | null;
+  chunk_count: number | null;
   error_message: string | null;
   created_at: string;
 }
@@ -31,7 +33,7 @@ export default async function DashboardPage() {
     const { data, error } = await supabase
       .from("documents")
       .select(
-        "id, title, file_name, file_type, file_size_bytes, status, page_count, error_message, created_at"
+        "id, title, file_name, file_type, file_size_bytes, status, page_count, chunk_count, error_message, created_at"
       )
       .order("created_at", { ascending: false });
 
@@ -118,6 +120,7 @@ export default async function DashboardPage() {
                 <th className="px-4 py-3">Document</th>
                 <th className="px-4 py-3">Type</th>
                 <th className="px-4 py-3">Pages</th>
+                <th className="px-4 py-3">Chunks</th>
                 <th className="px-4 py-3">Size</th>
                 <th className="px-4 py-3">Status</th>
                 <th className="px-4 py-3 text-right">Actions</th>
@@ -127,7 +130,16 @@ export default async function DashboardPage() {
               {documents.map((doc) => (
                 <tr key={doc.id} className="hover:bg-subtle/30">
                   <td className="px-4 py-3">
-                    <p className="font-medium text-ink">{doc.title}</p>
+                    {doc.status === "ready" ? (
+                      <Link
+                        href={`/docs/${doc.id}`}
+                        className="font-medium text-ink underline decoration-border-strong underline-offset-4 transition-colors hover:text-accent"
+                      >
+                        {doc.title}
+                      </Link>
+                    ) : (
+                      <p className="font-medium text-ink">{doc.title}</p>
+                    )}
                     {doc.error_message && (
                       <p className="mt-0.5 text-xs text-[var(--status-danger)]">
                         {doc.error_message}
@@ -139,6 +151,9 @@ export default async function DashboardPage() {
                   </td>
                   <td className="px-4 py-3 font-mono text-xs text-ink-secondary">
                     {doc.page_count ?? "—"}
+                  </td>
+                  <td className="px-4 py-3 font-mono text-xs text-ink-secondary">
+                    {doc.chunk_count ?? "—"}
                   </td>
                   <td className="px-4 py-3 font-mono text-xs text-ink-secondary">
                     {formatBytes(doc.file_size_bytes)}
@@ -157,7 +172,17 @@ export default async function DashboardPage() {
                     </span>
                   </td>
                   <td className="px-4 py-3 text-right">
-                    <DeleteDocumentButton documentId={doc.id} title={doc.title} />
+                    <div className="inline-flex items-center gap-2">
+                      {doc.status === "ready" && (
+                        <Link
+                          href={`/docs/${doc.id}`}
+                          className="rounded-sm border border-accent/40 bg-accent-soft px-2 py-1 font-mono text-xs text-accent transition-colors hover:bg-accent hover:text-ink-inverse"
+                        >
+                          Ask
+                        </Link>
+                      )}
+                      <DeleteDocumentButton documentId={doc.id} title={doc.title} />
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -165,6 +190,12 @@ export default async function DashboardPage() {
           </table>
         </div>
       )}
+
+      <VectorSearchTester
+        documents={documents
+          .filter((d) => d.status === "ready")
+          .map((d) => ({ id: d.id, title: d.title }))}
+      />
     </div>
   );
 }

@@ -4,8 +4,30 @@ export interface EvalBenchmarkRow {
   improved: string;
 }
 
-// Populated in Milestones 7 and 8 once real evaluation runs are recorded.
-export const EVAL_BENCHMARK_RESULTS: EvalBenchmarkRow[] = [];
+// Real measured results from `npm run eval -- --compare` (evals/results-comparison.json)
+// 36-question evaluation set: 29 answerable + 7 unanswerable/prompt-injection cases.
+export const EVAL_BENCHMARK_RESULTS: EvalBenchmarkRow[] = [
+  {
+    metric: "Recall@5 (29 answerable)",
+    baseline: "100.0%",
+    improved: "100.0%",
+  },
+  {
+    metric: "MRR@5 (Rank quality)",
+    baseline: "1.000",
+    improved: "1.000",
+  },
+  {
+    metric: "Answer Fact Accuracy",
+    baseline: "100.0%",
+    improved: "100.0%",
+  },
+  {
+    metric: "Refusal Accuracy (7 unanswerable)",
+    baseline: "85.7% (6/7)",
+    improved: "85.7% (6/7)",
+  },
+];
 
 export function EvalResultsSection() {
   if (EVAL_BENCHMARK_RESULTS.length === 0) {
@@ -28,13 +50,23 @@ export function EvalResultsSection() {
         >
           Measured retrieval and refusal accuracy.
         </h2>
+        <p className="mt-2 max-w-2xl text-sm text-ink-secondary">
+          Measured across 36 curated questions (3 multi-page documents, 29
+          answerable + 7 unanswerable/injection cases) using{" "}
+          <code className="font-mono text-xs text-ink">gemini-embedding-001</code>{" "}
+          and{" "}
+          <code className="font-mono text-xs text-ink">
+            gemini-3.5-flash-lite
+          </code>
+          .
+        </p>
         <div className="mt-8 overflow-x-auto rounded-lg border border-border-subtle bg-surface">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-border-subtle bg-subtle/50 font-mono text-xs uppercase text-ink-muted">
               <tr>
                 <th className="px-4 py-3">Metric</th>
-                <th className="px-4 py-3">Baseline</th>
-                <th className="px-4 py-3">After Hybrid Retrieval</th>
+                <th className="px-4 py-3">Vector-Only Baseline</th>
+                <th className="px-4 py-3">Hybrid (Vector + Lexical RRF)</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border-subtle">
