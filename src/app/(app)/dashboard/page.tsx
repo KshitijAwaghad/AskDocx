@@ -3,6 +3,8 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { UploadPanel } from "@/components/dashboard/UploadPanel";
 import { DeleteDocumentButton } from "@/components/dashboard/DeleteDocumentButton";
 import { VectorSearchTester } from "@/components/dashboard/VectorSearchTester";
+import { UsageSummaryCard } from "@/components/dashboard/UsageSummaryCard";
+import { getUserUsageSummary, type UsageSummaryData } from "@/lib/rate-limit";
 
 interface DocumentRow {
   id: string;
@@ -28,6 +30,13 @@ export default async function DashboardPage() {
 
   let documents: DocumentRow[] = [];
   let queryError: string | null = null;
+  let usageSummary: UsageSummaryData = {
+    totalRequests: 0,
+    totalInputTokens: 0,
+    totalOutputTokens: 0,
+    estimatedCostUsd: 0,
+    migrationReady: false,
+  };
 
   if (supabase) {
     const { data, error } = await supabase
@@ -42,6 +51,8 @@ export default async function DashboardPage() {
     } else if (data) {
       documents = data as DocumentRow[];
     }
+
+    usageSummary = await getUserUsageSummary(supabase);
   }
 
   return (
@@ -65,6 +76,8 @@ export default async function DashboardPage() {
       </div>
 
       <UploadPanel />
+
+      <UsageSummaryCard {...usageSummary} />
 
       {queryError && (
         <div

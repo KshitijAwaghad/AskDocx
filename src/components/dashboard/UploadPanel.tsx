@@ -84,18 +84,47 @@ export function UploadPanel() {
 
       const extractJson = (await extractRes.json()) as {
         error?: string;
-        pageCount?: number;
-        totalChars?: number;
+        status?: string;
       };
 
       if (!extractRes.ok) {
-        throw new Error(extractJson.error || "Text extraction failed.");
+        throw new Error(extractJson.error || "Failed to start processing.");
+      }
+
+      // Poll background job status until ready or failed (max ~60s).
+      let finalPages = 1;
+      let finalChunks = 0;
+      for (let attempt = 0; attempt < 50; attempt += 1) {
+        await new Promise((r) => setTimeout(r, 1200));
+        const statusRes = await fetch(
+          `/api/documents/${encodeURIComponent(signJson.documentId)}`
+        );
+        if (!statusRes.ok) continue;
+
+        const statusJson = (await statusRes.json()) as {
+          status: string;
+          pageCount?: number | null;
+          chunkCount?: number | null;
+          errorMessage?: string | null;
+        };
+
+        if (statusJson.status === "ready") {
+          finalPages = statusJson.pageCount ?? 1;
+          finalChunks = statusJson.chunkCount ?? 0;
+          break;
+        }
+
+        if (statusJson.status === "failed") {
+          throw new Error(
+            statusJson.errorMessage || "Background document processing failed."
+          );
+        }
       }
 
       setSuccess(
-        `Uploaded "${check.safeFileName}" (${extractJson.pageCount ?? 1} page${
-          extractJson.pageCount === 1 ? "" : "s"
-        }, ${extractJson.totalChars?.toLocaleString() ?? 0} chars extracted).`
+        `Indexed "${check.safeFileName}" (${finalPages} page${
+          finalPages === 1 ? "" : "s"
+        }, ${finalChunks} chunk${finalChunks === 1 ? "" : "s"}).`
       );
       router.refresh();
     } catch (err) {

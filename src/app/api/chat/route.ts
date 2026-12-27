@@ -11,6 +11,7 @@ import {
   hasSufficientEvidence,
   REFUSAL_MESSAGE,
 } from "@/lib/rag/prompt";
+import { checkUserRateLimit, logTokenUsage } from "@/lib/rate-limit";
 
 export async function POST(request: NextRequest) {
   const supabase = await createSupabaseServerClient();
@@ -27,6 +28,24 @@ export async function POST(request: NextRequest) {
 
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const rateLimit = await checkUserRateLimit({
+    supabase,
+    userId: user.id,
+    operation: "chat",
+  });
+
+  if (!rateLimit.allowed) {
+    return NextResponse.json(
+      {
+        error: `Rate limit reached. Please wait ${rateLimit.retryAfterSeconds}s before asking another question.`,
+      },
+      {
+        status: 429,
+        headers: { "Retry-After": String(rateLimit.retryAfterSeconds) },
+      }
+    );
   }
 
   if (!process.env.GOOGLE_GENERATIVE_AI_API_KEY?.trim()) {
@@ -132,6 +151,15 @@ export async function POST(request: NextRequest) {
       refused: true,
     });
 
+    await logTokenUsage({
+      supabase,
+      userId: user.id,
+      operation: "chat",
+      model: CHAT_MODEL_ID,
+      inputTokens: Math.ceil(question.length / 4),
+      outputTokens: 0,
+    });
+
     const stream = new ReadableStream({
       start(controller) {
         controller.enqueue(
@@ -206,6 +234,16 @@ export async function POST(request: NextRequest) {
           content: fullText,
           citations: modelRefused ? [] : citations,
           refused: modelRefused,
+        });
+
+        const usage = await result.usage;
+        await logTokenUsage({
+          supabase,
+          userId: user.id,
+          operation: "chat",
+          model: CHAT_MODEL_ID,
+          inputTokens: usage.inputTokens ?? 0,
+          outputTokens: usage.outputTokens ?? 0,
         });
 
         controller.enqueue(

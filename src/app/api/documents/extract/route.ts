@@ -1,8 +1,9 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { after, NextResponse, type NextRequest } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { extractTextFromBuffer } from "@/lib/rag/extract";
-import { chunkPages } from "@/lib/rag/chunk";
-import { embedTexts } from "@/lib/rag/embed";
+import { chunkPages, estimateTokenCount } from "@/lib/rag/chunk";
+import { EMBEDDING_MODEL_ID, embedTexts } from "@/lib/rag/embed";
+import { checkUserRateLimit, logTokenUsage } from "@/lib/rate-limit";
 import type { AllowedFileType } from "@/lib/uploads/validation";
 
 export async function POST(request: NextRequest) {
@@ -20,6 +21,22 @@ export async function POST(request: NextRequest) {
 
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const rateLimit = await checkUserRateLimit({
+    supabase,
+    userId: user.id,
+    operation: "embed",
+  });
+
+  if (!rateLimit.allowed) {
+    return NextResponse.json(
+      { error: "Daily document indexing limit reached. Try again later." },
+      {
+        status: 429,
+        headers: { "Retry-After": String(rateLimit.retryAfterSeconds) },
+      }
+    );
   }
 
   let body: { documentId?: unknown };
@@ -53,99 +70,109 @@ export async function POST(request: NextRequest) {
     .update({ status: "processing", error_message: null })
     .eq("id", documentId);
 
-  const { data: fileBlob, error: downloadError } = await supabase.storage
-    .from("documents")
-    .download(doc.storage_path);
+  after(async () => {
+    try {
+      const { data: fileBlob, error: downloadError } = await supabase.storage
+        .from("documents")
+        .download(doc.storage_path);
 
-  if (downloadError || !fileBlob) {
-    const message = downloadError?.message ?? "Could not download file.";
-    await supabase
-      .from("documents")
-      .update({ status: "failed", error_message: message })
-      .eq("id", documentId);
-    return NextResponse.json({ error: message }, { status: 500 });
-  }
+      if (downloadError || !fileBlob) {
+        throw new Error(downloadError?.message ?? "Could not download file.");
+      }
 
-  try {
-    const buffer = await fileBlob.arrayBuffer();
-    const extracted = await extractTextFromBuffer(
-      buffer,
-      doc.file_type as AllowedFileType
-    );
+      const buffer = await fileBlob.arrayBuffer();
+      const extracted = await extractTextFromBuffer(
+        buffer,
+        doc.file_type as AllowedFileType
+      );
 
-    await supabase
-      .from("document_pages")
-      .delete()
-      .eq("document_id", documentId);
+      await supabase
+        .from("document_pages")
+        .delete()
+        .eq("document_id", documentId);
 
-    const pageRows = extracted.pages.map((page) => ({
-      document_id: documentId,
-      user_id: user.id,
-      page_number: page.pageNumber,
-      content: page.content,
-      char_count: page.content.length,
-    }));
-
-    const { error: pagesError } = await supabase
-      .from("document_pages")
-      .insert(pageRows);
-
-    if (pagesError) {
-      throw new Error(`Failed to save extracted pages: ${pagesError.message}`);
-    }
-
-    const chunks = chunkPages(extracted.pages);
-    const embeddings = await embedTexts(chunks.map((c) => c.content));
-
-    await supabase
-      .from("document_chunks")
-      .delete()
-      .eq("document_id", documentId);
-
-    if (chunks.length > 0) {
-      const chunkRows = chunks.map((chunk, idx) => ({
+      const pageRows = extracted.pages.map((page) => ({
         document_id: documentId,
         user_id: user.id,
-        chunk_index: chunk.chunkIndex,
-        page_number: chunk.pageNumber,
-        content: chunk.content,
-        token_count: chunk.tokenCount,
-        embedding: JSON.stringify(embeddings[idx]),
+        page_number: page.pageNumber,
+        content: page.content,
+        char_count: page.content.length,
       }));
 
-      const { error: chunksError } = await supabase
-        .from("document_chunks")
-        .insert(chunkRows);
+      const { error: pagesError } = await supabase
+        .from("document_pages")
+        .insert(pageRows);
 
-      if (chunksError) {
-        throw new Error(`Failed to save chunks: ${chunksError.message}`);
+      if (pagesError) {
+        throw new Error(`Failed to save extracted pages: ${pagesError.message}`);
       }
+
+      const chunks = chunkPages(extracted.pages);
+      const embeddings = await embedTexts(chunks.map((c) => c.content));
+
+      await supabase
+        .from("document_chunks")
+        .delete()
+        .eq("document_id", documentId);
+
+      if (chunks.length > 0) {
+        const chunkRows = chunks.map((chunk, idx) => ({
+          document_id: documentId,
+          user_id: user.id,
+          chunk_index: chunk.chunkIndex,
+          page_number: chunk.pageNumber,
+          content: chunk.content,
+          token_count: chunk.tokenCount,
+          embedding: JSON.stringify(embeddings[idx]),
+        }));
+
+        const { error: chunksError } = await supabase
+          .from("document_chunks")
+          .insert(chunkRows);
+
+        if (chunksError) {
+          throw new Error(`Failed to save chunks: ${chunksError.message}`);
+        }
+      }
+
+      const totalTokens = chunks.reduce(
+        (sum, c) => sum + estimateTokenCount(c.content),
+        0
+      );
+
+      await logTokenUsage({
+        supabase,
+        userId: user.id,
+        operation: "embed",
+        model: EMBEDDING_MODEL_ID,
+        inputTokens: totalTokens,
+        outputTokens: 0,
+      });
+
+      await supabase
+        .from("documents")
+        .update({
+          status: "ready",
+          page_count: extracted.pageCount,
+          chunk_count: chunks.length,
+          error_message: null,
+        })
+        .eq("id", documentId);
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Text extraction failed.";
+      await supabase
+        .from("documents")
+        .update({ status: "failed", error_message: message })
+        .eq("id", documentId);
     }
+  });
 
-    await supabase
-      .from("documents")
-      .update({
-        status: "ready",
-        page_count: extracted.pageCount,
-        chunk_count: chunks.length,
-        error_message: null,
-      })
-      .eq("id", documentId);
-
-    return NextResponse.json({
+  return NextResponse.json(
+    {
       documentId,
-      pageCount: extracted.pageCount,
-      chunkCount: chunks.length,
-      totalChars: extracted.totalChars,
-    });
-  } catch (err) {
-    const message =
-      err instanceof Error ? err.message : "Text extraction failed.";
-    await supabase
-      .from("documents")
-      .update({ status: "failed", error_message: message })
-      .eq("id", documentId);
-
-    return NextResponse.json({ error: message }, { status: 422 });
-  }
+      status: "processing",
+    },
+    { status: 202 }
+  );
 }
