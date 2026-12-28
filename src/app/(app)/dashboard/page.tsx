@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { UploadPanel } from "@/components/dashboard/UploadPanel";
 import { DeleteDocumentButton } from "@/components/dashboard/DeleteDocumentButton";
@@ -26,6 +27,7 @@ function formatBytes(bytes: number): string {
 }
 
 export default async function DashboardPage() {
+  await connection();
   const supabase = await createSupabaseServerClient();
 
   let documents: DocumentRow[] = [];

@@ -117,14 +117,11 @@ export interface UsageSummaryData {
 export async function getUserUsageSummary(
   supabase: SupabaseClient
 ): Promise<UsageSummaryData> {
-  const thirtyDaysAgo = new Date(
-    Date.now() - 30 * 24 * 60 * 60 * 1000
-  ).toISOString();
-
   const { data: logs, error } = await supabase
     .from("usage_logs")
     .select("input_tokens, output_tokens, estimated_cost_usd")
-    .gte("created_at", thirtyDaysAgo);
+    .order("created_at", { ascending: false })
+    .limit(500);
 
   if (error || !logs) {
     return {
