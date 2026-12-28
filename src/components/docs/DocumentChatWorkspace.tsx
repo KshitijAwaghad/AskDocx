@@ -2,6 +2,7 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import type { CitationItem } from "@/lib/rag/prompt";
+import { CitationChip } from "@/components/ui/CitationChip";
 
 export interface DocumentChunkView {
   id: string;
@@ -265,20 +266,15 @@ export function DocumentChatWorkspace({
                 {msg.citations.length > 0 && (
                   <div className="mt-3 flex flex-wrap gap-1.5 border-t border-border-subtle pt-2.5">
                     {msg.citations.map((cit) => (
-                      <button
+                      <CitationChip
                         key={cit.chunkId}
-                        type="button"
+                        label={`p. ${cit.pageNumber} · #${cit.chunkIndex + 1}`}
+                        pageNumber={cit.pageNumber}
+                        similarity={cit.similarity}
+                        quote={cit.quote}
+                        active={highlightedChunkId === cit.chunkId}
                         onClick={() => jumpToChunk(cit.chunkId)}
-                        className={`rounded-sm border px-2 py-0.5 font-mono text-[11px] transition-colors ${
-                          highlightedChunkId === cit.chunkId
-                            ? "border-accent bg-accent text-ink-inverse"
-                            : "border-accent/40 bg-accent-soft text-accent hover:bg-accent hover:text-ink-inverse"
-                        }`}
-                        title={cit.quote}
-                      >
-                        p. {cit.pageNumber} · #{cit.chunkIndex + 1} (
-                        {cit.similarity.toFixed(2)})
-                      </button>
+                      />
                     ))}
                   </div>
                 )}

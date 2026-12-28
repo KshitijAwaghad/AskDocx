@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { DEMO_DOCUMENT, DEMO_QUESTIONS, type DemoQuestion } from "@/lib/demo-data";
+import { CitationChip } from "@/components/ui/CitationChip";
 
 interface ConnectorCoords {
   x1: number;
@@ -255,20 +256,20 @@ export function HeroDemo() {
               </span>
 
               {!activeQuestion.refused && activeQuestion.page !== null && (
-                <button
-                  ref={citationBadgeRef}
-                  type="button"
+                <CitationChip
+                  onButtonMount={(el) => {
+                    citationBadgeRef.current = el;
+                  }}
+                  label={`p. ${activeQuestion.page}`}
+                  pageNumber={activeQuestion.page}
+                  similarity={activeQuestion.similarityScore}
+                  quote={
+                    DEMO_DOCUMENT.passages.find(
+                      (p) => p.id === activeQuestion.citedPassageId
+                    )?.text ?? ""
+                  }
                   onClick={handleCitationClick}
-                  className="inline-flex items-center gap-1.5 rounded-sm border border-accent/40 bg-accent-soft px-2 py-0.5 font-mono text-xs font-medium text-accent transition-colors hover:bg-accent hover:text-ink-inverse"
-                  title="Jump to cited passage"
-                >
-                  <span>p. {activeQuestion.page}</span>
-                  {activeQuestion.similarityScore !== null && (
-                    <span className="opacity-75">
-                      · {activeQuestion.similarityScore.toFixed(2)}
-                    </span>
-                  )}
-                </button>
+                />
               )}
 
               {activeQuestion.refused && (
