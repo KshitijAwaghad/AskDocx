@@ -15,6 +15,9 @@ export function LoginForm({ configured, nextPath }: LoginFormProps) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [oauthLoading, setOauthLoading] = useState<"google" | "github" | null>(
+    null
+  );
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -38,6 +41,31 @@ export function LoginForm({ configured, nextPath }: LoginFormProps) {
         </p>
       </div>
     );
+  }
+
+  async function handleOAuth(provider: "google" | "github") {
+    setError(null);
+    setMessage(null);
+    setOauthLoading(provider);
+
+    try {
+      const supabase = createSupabaseBrowserClient();
+      const { error: oauthError } = await supabase.auth.signInWithOAuth({
+        provider,
+        options: {
+          redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(
+            nextPath
+          )}`,
+        },
+      });
+      if (oauthError) {
+        setError(oauthError.message);
+        setOauthLoading(null);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "OAuth sign-in failed.");
+      setOauthLoading(null);
+    }
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -93,7 +121,35 @@ export function LoginForm({ configured, nextPath }: LoginFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <div className="space-y-5">
+      <div className="grid grid-cols-2 gap-2.5">
+        <button
+          type="button"
+          disabled={loading || oauthLoading !== null}
+          onClick={() => handleOAuth("google")}
+          className="flex items-center justify-center gap-2 rounded-md border border-border-strong bg-page px-3 py-2 text-xs font-medium text-ink transition-colors hover:border-accent hover:text-accent disabled:opacity-60"
+        >
+          {oauthLoading === "google" ? "Connecting..." : "Continue with Google"}
+        </button>
+        <button
+          type="button"
+          disabled={loading || oauthLoading !== null}
+          onClick={() => handleOAuth("github")}
+          className="flex items-center justify-center gap-2 rounded-md border border-border-strong bg-page px-3 py-2 text-xs font-medium text-ink transition-colors hover:border-accent hover:text-accent disabled:opacity-60"
+        >
+          {oauthLoading === "github" ? "Connecting..." : "Continue with GitHub"}
+        </button>
+      </div>
+
+      <div className="relative flex items-center py-1">
+        <div className="flex-grow border-t border-border-subtle" />
+        <span className="mx-3 shrink font-mono text-[10px] uppercase tracking-wider text-ink-muted">
+          or use email
+        </span>
+        <div className="flex-grow border-t border-border-subtle" />
+      </div>
+
+      <form onSubmit={handleSubmit} className="space-y-4">
       <div
         role="tablist"
         aria-label="Authentication mode"
@@ -196,7 +252,7 @@ export function LoginForm({ configured, nextPath }: LoginFormProps) {
 
       <button
         type="submit"
-        disabled={loading}
+        disabled={loading || oauthLoading !== null}
         className="w-full rounded-md bg-accent px-4 py-2.5 text-sm font-medium text-ink-inverse shadow-xs transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
       >
         {loading
@@ -206,5 +262,6 @@ export function LoginForm({ configured, nextPath }: LoginFormProps) {
             : "Create free account"}
       </button>
     </form>
+    </div>
   );
 }
