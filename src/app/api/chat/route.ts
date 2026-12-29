@@ -257,6 +257,14 @@ export async function POST(request: NextRequest) {
           refused: modelRefused,
         });
 
+        if (modelRefused) {
+          controller.enqueue(
+            encoder.encode(
+              `${JSON.stringify({ type: "refused", refused: true })}\n`
+            )
+          );
+        }
+
         const usage = await result.usage;
         await logTokenUsage({
           supabase,

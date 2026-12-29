@@ -134,6 +134,7 @@ export function DocumentChatWorkspace({
                 refused: boolean;
               }
             | { type: "delta"; text: string }
+            | { type: "refused"; refused: boolean }
             | { type: "done" }
             | { type: "error"; error: string };
 
@@ -158,6 +159,14 @@ export function DocumentChatWorkspace({
               prev.map((m) =>
                 m.id === assistantMsgId
                   ? { ...m, content: m.content + event.text }
+                  : m
+              )
+            );
+          } else if (event.type === "refused") {
+            setMessages((prev) =>
+              prev.map((m) =>
+                m.id === assistantMsgId
+                  ? { ...m, refused: event.refused, citations: [] }
                   : m
               )
             );
