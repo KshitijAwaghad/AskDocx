@@ -24,6 +24,7 @@ interface DocumentChatWorkspaceProps {
   documentId: string;
   documentTitle: string;
   chunks: DocumentChunkView[];
+  pdfSignedUrl?: string | null;
   initialConversationId: string | null;
   initialMessages: ChatMessageView[];
 }
@@ -32,6 +33,7 @@ export function DocumentChatWorkspace({
   documentId,
   documentTitle,
   chunks,
+  pdfSignedUrl = null,
   initialConversationId,
   initialMessages,
 }: DocumentChatWorkspaceProps) {
@@ -45,11 +47,17 @@ export function DocumentChatWorkspace({
   const [highlightedChunkId, setHighlightedChunkId] = useState<string | null>(
     null
   );
+  const [viewMode, setViewMode] = useState<"passages" | "pdf">("passages");
+  const [activePdfPage, setActivePdfPage] = useState<number>(1);
 
   const chunkRefs = useRef<Record<string, HTMLElement | null>>({});
 
   function jumpToChunk(chunkId: string) {
     setHighlightedChunkId(chunkId);
+    const matched = chunks.find((c) => c.id === chunkId);
+    if (matched) {
+      setActivePdfPage(matched.pageNumber);
+    }
     const el = chunkRefs.current[chunkId];
     if (el) {
       el.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -168,12 +176,12 @@ export function DocumentChatWorkspace({
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-      {/* Left Pane: Indexed Passages */}
+      {/* Left Pane: Indexed Passages or Signed PDF Viewer */}
       <section
-        aria-label="Document passages"
+        aria-label="Document source"
         className="rounded-lg border border-border-subtle bg-surface p-5 shadow-xs lg:col-span-6"
       >
-        <div className="flex items-baseline justify-between border-b border-border-subtle pb-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle pb-3">
           <div>
             <p className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
               Indexed Source
@@ -182,37 +190,97 @@ export function DocumentChatWorkspace({
               {documentTitle}
             </h2>
           </div>
-          <span className="font-mono text-xs text-ink-muted">
-            {chunks.length} passage{chunks.length === 1 ? "" : "s"}
-          </span>
+
+          <div className="flex items-center gap-3">
+            {pdfSignedUrl && (
+              <div
+                role="tablist"
+                aria-label="Source view mode"
+                className="inline-flex rounded-md border border-border-subtle bg-subtle/50 p-0.5"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={viewMode === "passages"}
+                  onClick={() => setViewMode("passages")}
+                  className={`rounded-sm px-2.5 py-1 font-mono text-[11px] transition-colors ${
+                    viewMode === "passages"
+                      ? "bg-surface font-medium text-ink shadow-xs"
+                      : "text-ink-muted hover:text-ink"
+                  }`}
+                >
+                  Passages
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={viewMode === "pdf"}
+                  onClick={() => setViewMode("pdf")}
+                  className={`rounded-sm px-2.5 py-1 font-mono text-[11px] transition-colors ${
+                    viewMode === "pdf"
+                      ? "bg-surface font-medium text-ink shadow-xs"
+                      : "text-ink-muted hover:text-ink"
+                  }`}
+                >
+                  PDF (p. {activePdfPage})
+                </button>
+              </div>
+            )}
+
+            <span className="font-mono text-xs text-ink-muted">
+              {chunks.length} passage{chunks.length === 1 ? "" : "s"}
+            </span>
+          </div>
         </div>
 
-        <div className="mt-4 max-h-[65vh] space-y-3 overflow-y-auto pr-1">
-          {chunks.map((chunk) => {
-            const isHighlighted = highlightedChunkId === chunk.id;
-            return (
-              <article
-                key={chunk.id}
-                ref={(el) => {
-                  chunkRefs.current[chunk.id] = el;
-                }}
-                className={`rounded-md border-l-2 px-3.5 py-2.5 transition-colors ${
-                  isHighlighted
-                    ? "border-l-[var(--accent-highlight-border)] bg-highlight"
-                    : "border-l-transparent bg-subtle/40"
-                }`}
+        {viewMode === "pdf" && pdfSignedUrl ? (
+          <div className="mt-4 space-y-2">
+            <div className="flex items-center justify-between font-mono text-xs text-ink-muted">
+              <span>Showing page {activePdfPage}</span>
+              <a
+                href={`${pdfSignedUrl}#page=${activePdfPage}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-accent hover:underline"
               >
-                <div className="flex items-center justify-between font-mono text-[11px] text-ink-muted">
-                  <span>Passage #{chunk.chunkIndex + 1}</span>
-                  <span>p. {chunk.pageNumber}</span>
-                </div>
-                <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-ink">
-                  {chunk.content}
-                </p>
-              </article>
-            );
-          })}
-        </div>
+                Open PDF in new tab ↗
+              </a>
+            </div>
+            <iframe
+              key={activePdfPage}
+              src={`${pdfSignedUrl}#page=${activePdfPage}`}
+              title={`${documentTitle} PDF — Page ${activePdfPage}`}
+              className="h-[62vh] w-full rounded-md border border-border-subtle bg-white"
+            />
+          </div>
+        ) : (
+          <div className="mt-4 max-h-[65vh] space-y-3 overflow-y-auto pr-1">
+            {chunks.map((chunk) => {
+              const isHighlighted = highlightedChunkId === chunk.id;
+              return (
+                <article
+                  key={chunk.id}
+                  ref={(el) => {
+                    chunkRefs.current[chunk.id] = el;
+                  }}
+                  className={`rounded-md border-l-2 px-3.5 py-2.5 transition-colors ${
+                    isHighlighted
+                      ? "border-l-[var(--accent-highlight-border)] bg-highlight"
+                      : "border-l-transparent bg-subtle/40"
+                  }`}
+                >
+                  <div className="flex items-center justify-between font-mono text-[11px] text-ink-muted">
+                    <span>Passage #{chunk.chunkIndex + 1}</span>
+                    <span>p. {chunk.pageNumber}</span>
+                  </div>
+                  <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-ink">
+                    {chunk.content}
+                  </p>
+                </article>
+              );
+            })}
+          </div>
+        )}
       </section>
 
       {/* Right Pane: Streaming Cited Chat */}

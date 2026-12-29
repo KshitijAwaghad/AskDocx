@@ -19,7 +19,7 @@ export default async function DocumentDetailPage({ params }: DocPageProps) {
 
   const { data: doc, error: docError } = await supabase
     .from("documents")
-    .select("id, title, file_type, page_count, chunk_count, status")
+    .select("id, title, file_type, storage_path, page_count, chunk_count, status")
     .eq("id", id)
     .single();
 
@@ -65,6 +65,14 @@ export default async function DocumentDetailPage({ params }: DocPageProps) {
     }));
   }
 
+  let pdfSignedUrl: string | null = null;
+  if (doc.file_type === "pdf" && doc.status === "ready" && doc.storage_path) {
+    const { data: signed } = await supabase.storage
+      .from("documents")
+      .createSignedUrl(doc.storage_path as string, 3600);
+    pdfSignedUrl = signed?.signedUrl ?? null;
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border-subtle pb-4">
@@ -94,6 +102,7 @@ export default async function DocumentDetailPage({ params }: DocPageProps) {
           documentId={doc.id}
           documentTitle={doc.title}
           chunks={chunks}
+          pdfSignedUrl={pdfSignedUrl}
           initialConversationId={latestConv?.id ?? null}
           initialMessages={initialMessages}
         />
