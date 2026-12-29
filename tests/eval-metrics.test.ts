@@ -98,4 +98,22 @@ describe("evaluation dataset integrity", () => {
       }
     }
   });
+
+  it("includes a 50+ page large-corpus benchmark with 30 queries", () => {
+    const largeCorpus = JSON.parse(
+      fs.readFileSync(
+        path.resolve(process.cwd(), "evals/corpus-large.json"),
+        "utf-8"
+      )
+    ) as CorpusDoc[];
+    const largeDataset = JSON.parse(
+      fs.readFileSync(
+        path.resolve(process.cwd(), "evals/dataset-large.json"),
+        "utf-8"
+      )
+    ) as EvalCase[];
+
+    expect(largeCorpus[0].pages.length).toBeGreaterThanOrEqual(50);
+    expect(largeDataset.length).toBe(30);
+  });
 });

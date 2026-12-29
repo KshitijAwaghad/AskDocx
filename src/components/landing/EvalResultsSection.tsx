@@ -4,26 +4,25 @@ export interface EvalBenchmarkRow {
   improved: string;
 }
 
-// Real measured results from `npm run eval -- --compare` (evals/results-comparison.json)
-// 36-question evaluation set: 29 answerable + 7 unanswerable/prompt-injection cases.
+// Real measured results from `npm run eval -- --compare` & `npm run eval:large`
 export const EVAL_BENCHMARK_RESULTS: EvalBenchmarkRow[] = [
   {
-    metric: "Recall@5 (29 answerable)",
-    baseline: "100.0%",
-    improved: "100.0%",
-  },
-  {
-    metric: "MRR@5 (Rank quality)",
-    baseline: "1.000",
+    metric: "MRR@5 (54-page technical handbook, 27 queries)",
+    baseline: "0.982",
     improved: "1.000",
   },
   {
-    metric: "Answer Fact Accuracy",
+    metric: "Recall@5 (36-question suite, 29 answerable)",
     baseline: "100.0%",
     improved: "100.0%",
   },
   {
-    metric: "Refusal Accuracy (7 unanswerable)",
+    metric: "Answer Fact Accuracy (36-question suite)",
+    baseline: "100.0%",
+    improved: "100.0%",
+  },
+  {
+    metric: "Refusal Accuracy (7 unanswerable / injection)",
     baseline: "85.7% (6/7)",
     improved: "85.7% (6/7)",
   },

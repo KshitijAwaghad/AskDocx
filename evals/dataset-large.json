@@ -1,0 +1,356 @@
+[
+  {
+    "id": "lq01",
+    "documentId": "doc-platform-54p",
+    "category": "keyword_exact",
+    "question": "Which configuration flag mitigates ERR_GW_UPSTREAM_502?",
+    "expectedPage": 4,
+    "expectedKeywords": [
+      "GW_RETRY_JITTER_MS=140"
+    ],
+    "expectedAnswer": "GW_RETRY_JITTER_MS=140",
+    "shouldRefuse": false
+  },
+  {
+    "id": "lq02",
+    "documentId": "doc-platform-54p",
+    "category": "keyword_exact",
+    "question": "What operational behavior is documented alongside GW_RETRY_JITTER_MS=140?",
+    "expectedPage": 4,
+    "expectedKeywords": [
+      "upstream circuit breaker opens after 7 consecutive timeouts"
+    ],
+    "expectedAnswer": "upstream circuit breaker opens after 7 consecutive timeouts",
+    "shouldRefuse": false
+  },
+  {
+    "id": "lq03",
+    "documentId": "doc-platform-54p",
+    "category": "factual",
+    "question": "Where is it stated that upstream circuit breaker opens after 7 consecutive timeouts?",
+    "expectedPage": 4,
+    "expectedKeywords": [
+      "ERR_GW_UPSTREAM_502"
+    ],
+    "expectedAnswer": "ERR_GW_UPSTREAM_502 (GW_RETRY_JITTER_MS=140)",
+    "shouldRefuse": false
+  },
+  {
+    "id": "lq04",
+    "documentId": "doc-platform-54p",
+    "category": "keyword_exact",
+    "question": "Which configuration flag mitigates ERR_JWT_CLOCK_SKEW_401?",
+    "expectedPage": 10,
+    "expectedKeywords": [
+      "MAX_CLOCK_DRIFT_SEC=45"
+    ],
+    "expectedAnswer": "MAX_CLOCK_DRIFT_SEC=45",
+    "shouldRefuse": false
+  },
+  {
+    "id": "lq05",
+    "documentId": "doc-platform-54p",
+    "category": "keyword_exact",
+    "question": "What operational behavior is documented alongside MAX_CLOCK_DRIFT_SEC=45?",
+    "expectedPage": 10,
+    "expectedKeywords": [
+      "JWKS key cache refreshes every 15 minutes"
+    ],
+    "expectedAnswer": "JWKS key cache refreshes every 15 minutes",
+    "shouldRefuse": false
+  },
+  {
+    "id": "lq06",
+    "documentId": "doc-platform-54p",
+    "category": "factual",
+    "question": "Where is it stated that JWKS key cache refreshes every 15 minutes?",
+    "expectedPage": 10,
+    "expectedKeywords": [
+      "ERR_JWT_CLOCK_SKEW_401"
+    ],
+    "expectedAnswer": "ERR_JWT_CLOCK_SKEW_401 (MAX_CLOCK_DRIFT_SEC=45)",
+    "shouldRefuse": false
+  },
+  {
+    "id": "lq07",
+    "documentId": "doc-platform-54p",
+    "category": "keyword_exact",
+    "question": "Which configuration flag mitigates ERR_STRIPE_IDEMPOTENCY_409?",
+    "expectedPage": 16,
+    "expectedKeywords": [
+      "LEDGER_LOCK_TTL_MS=8500"
+    ],
+    "expectedAnswer": "LEDGER_LOCK_TTL_MS=8500",
+    "shouldRefuse": false
+  },
+  {
+    "id": "lq08",
+    "documentId": "doc-platform-54p",
+    "category": "keyword_exact",
+    "question": "What operational behavior is documented alongside LEDGER_LOCK_TTL_MS=8500?",
+    "expectedPage": 16,
+    "expectedKeywords": [
+      "reconciliation batch runs at 02:15 UTC"
+    ],
+    "expectedAnswer": "reconciliation batch runs at 02:15 UTC",
+    "shouldRefuse": false
+  },
+  {
+    "id": "lq09",
+    "documentId": "doc-platform-54p",
+    "category": "factual",
+    "question": "Where is it stated that reconciliation batch runs at 02:15 UTC?",
+    "expectedPage": 16,
+    "expectedKeywords": [
+      "ERR_STRIPE_IDEMPOTENCY_409"
+    ],
+    "expectedAnswer": "ERR_STRIPE_IDEMPOTENCY_409 (LEDGER_LOCK_TTL_MS=8500)",
+    "shouldRefuse": false
+  },
+  {
+    "id": "lq10",
+    "documentId": "doc-platform-54p",
+    "category": "keyword_exact",
+    "question": "Which configuration flag mitigates ERR_HNSW_EF_OVERFLOW?",
+    "expectedPage": 22,
+    "expectedKeywords": [
+      "PGVECTOR_EF_SEARCH=64"
+    ],
+    "expectedAnswer": "PGVECTOR_EF_SEARCH=64",
+    "shouldRefuse": false
+  },
+  {
+    "id": "lq11",
+    "documentId": "doc-platform-54p",
+    "category": "keyword_exact",
+    "question": "What operational behavior is documented alongside PGVECTOR_EF_SEARCH=64?",
+    "expectedPage": 22,
+    "expectedKeywords": [
+      "background vacuum runs when dead tuples exceed 12%"
+    ],
+    "expectedAnswer": "background vacuum runs when dead tuples exceed 12%",
+    "shouldRefuse": false
+  },
+  {
+    "id": "lq12",
+    "documentId": "doc-platform-54p",
+    "category": "factual",
+    "question": "Where is it stated that background vacuum runs when dead tuples exceed 12%?",
+    "expectedPage": 22,
+    "expectedKeywords": [
+      "ERR_HNSW_EF_OVERFLOW"
+    ],
+    "expectedAnswer": "ERR_HNSW_EF_OVERFLOW (PGVECTOR_EF_SEARCH=64)",
+    "shouldRefuse": false
+  },
+  {
+    "id": "lq13",
+    "documentId": "doc-platform-54p",
+    "category": "keyword_exact",
+    "question": "Which configuration flag mitigates ERR_SIGNED_URL_EXPIRED?",
+    "expectedPage": 28,
+    "expectedKeywords": [
+      "MAX_UPLOAD_MB=5"
+    ],
+    "expectedAnswer": "MAX_UPLOAD_MB=5",
+    "shouldRefuse": false
+  },
+  {
+    "id": "lq14",
+    "documentId": "doc-platform-54p",
+    "category": "keyword_exact",
+    "question": "What operational behavior is documented alongside MAX_UPLOAD_MB=5?",
+    "expectedPage": 28,
+    "expectedKeywords": [
+      "multipart buffer flushes at 512 KB intervals"
+    ],
+    "expectedAnswer": "multipart buffer flushes at 512 KB intervals",
+    "shouldRefuse": false
+  },
+  {
+    "id": "lq15",
+    "documentId": "doc-platform-54p",
+    "category": "factual",
+    "question": "Where is it stated that multipart buffer flushes at 512 KB intervals?",
+    "expectedPage": 28,
+    "expectedKeywords": [
+      "ERR_SIGNED_URL_EXPIRED"
+    ],
+    "expectedAnswer": "ERR_SIGNED_URL_EXPIRED (MAX_UPLOAD_MB=5)",
+    "shouldRefuse": false
+  },
+  {
+    "id": "lq16",
+    "documentId": "doc-platform-54p",
+    "category": "keyword_exact",
+    "question": "Which configuration flag mitigates ERR_DLQ_POISON_MSG?",
+    "expectedPage": 34,
+    "expectedKeywords": [
+      "MAX_ATTEMPTS_BEFORE_DLQ=4"
+    ],
+    "expectedAnswer": "MAX_ATTEMPTS_BEFORE_DLQ=4",
+    "shouldRefuse": false
+  },
+  {
+    "id": "lq17",
+    "documentId": "doc-platform-54p",
+    "category": "keyword_exact",
+    "question": "What operational behavior is documented alongside MAX_ATTEMPTS_BEFORE_DLQ=4?",
+    "expectedPage": 34,
+    "expectedKeywords": [
+      "visibility timeout extends by 90 seconds per heartbeat"
+    ],
+    "expectedAnswer": "visibility timeout extends by 90 seconds per heartbeat",
+    "shouldRefuse": false
+  },
+  {
+    "id": "lq18",
+    "documentId": "doc-platform-54p",
+    "category": "factual",
+    "question": "Where is it stated that visibility timeout extends by 90 seconds per heartbeat?",
+    "expectedPage": 34,
+    "expectedKeywords": [
+      "ERR_DLQ_POISON_MSG"
+    ],
+    "expectedAnswer": "ERR_DLQ_POISON_MSG (MAX_ATTEMPTS_BEFORE_DLQ=4)",
+    "shouldRefuse": false
+  },
+  {
+    "id": "lq19",
+    "documentId": "doc-platform-54p",
+    "category": "keyword_exact",
+    "question": "Which configuration flag mitigates ERR_CARDINALITY_CAP?",
+    "expectedPage": 40,
+    "expectedKeywords": [
+      "OTEL_BATCH_SIZE=2048"
+    ],
+    "expectedAnswer": "OTEL_BATCH_SIZE=2048",
+    "shouldRefuse": false
+  },
+  {
+    "id": "lq20",
+    "documentId": "doc-platform-54p",
+    "category": "keyword_exact",
+    "question": "What operational behavior is documented alongside OTEL_BATCH_SIZE=2048?",
+    "expectedPage": 40,
+    "expectedKeywords": [
+      "metric ring buffer drops oldest samples above 85% heap"
+    ],
+    "expectedAnswer": "metric ring buffer drops oldest samples above 85% heap",
+    "shouldRefuse": false
+  },
+  {
+    "id": "lq21",
+    "documentId": "doc-platform-54p",
+    "category": "factual",
+    "question": "Where is it stated that metric ring buffer drops oldest samples above 85% heap?",
+    "expectedPage": 40,
+    "expectedKeywords": [
+      "ERR_CARDINALITY_CAP"
+    ],
+    "expectedAnswer": "ERR_CARDINALITY_CAP (OTEL_BATCH_SIZE=2048)",
+    "shouldRefuse": false
+  },
+  {
+    "id": "lq22",
+    "documentId": "doc-platform-54p",
+    "category": "keyword_exact",
+    "question": "Which configuration flag mitigates ERR_HMAC_SIG_MISMATCH?",
+    "expectedPage": 46,
+    "expectedKeywords": [
+      "WEBHOOK_TIMEOUT_MS=3200"
+    ],
+    "expectedAnswer": "WEBHOOK_TIMEOUT_MS=3200",
+    "shouldRefuse": false
+  },
+  {
+    "id": "lq23",
+    "documentId": "doc-platform-54p",
+    "category": "keyword_exact",
+    "question": "What operational behavior is documented alongside WEBHOOK_TIMEOUT_MS=3200?",
+    "expectedPage": 46,
+    "expectedKeywords": [
+      "outbound deliveries use TLS 1.3 with exponential backoff"
+    ],
+    "expectedAnswer": "outbound deliveries use TLS 1.3 with exponential backoff",
+    "shouldRefuse": false
+  },
+  {
+    "id": "lq24",
+    "documentId": "doc-platform-54p",
+    "category": "factual",
+    "question": "Where is it stated that outbound deliveries use TLS 1.3 with exponential backoff?",
+    "expectedPage": 46,
+    "expectedKeywords": [
+      "ERR_HMAC_SIG_MISMATCH"
+    ],
+    "expectedAnswer": "ERR_HMAC_SIG_MISMATCH (WEBHOOK_TIMEOUT_MS=3200)",
+    "shouldRefuse": false
+  },
+  {
+    "id": "lq25",
+    "documentId": "doc-platform-54p",
+    "category": "keyword_exact",
+    "question": "Which configuration flag mitigates ERR_REDIS_CLUSTER_MOVED?",
+    "expectedPage": 52,
+    "expectedKeywords": [
+      "SESSION_SLIDING_TTL=1800"
+    ],
+    "expectedAnswer": "SESSION_SLIDING_TTL=1800",
+    "shouldRefuse": false
+  },
+  {
+    "id": "lq26",
+    "documentId": "doc-platform-54p",
+    "category": "keyword_exact",
+    "question": "What operational behavior is documented alongside SESSION_SLIDING_TTL=1800?",
+    "expectedPage": 52,
+    "expectedKeywords": [
+      "sentinel failover quorum requires 3 of 5 nodes"
+    ],
+    "expectedAnswer": "sentinel failover quorum requires 3 of 5 nodes",
+    "shouldRefuse": false
+  },
+  {
+    "id": "lq27",
+    "documentId": "doc-platform-54p",
+    "category": "factual",
+    "question": "Where is it stated that sentinel failover quorum requires 3 of 5 nodes?",
+    "expectedPage": 52,
+    "expectedKeywords": [
+      "ERR_REDIS_CLUSTER_MOVED"
+    ],
+    "expectedAnswer": "ERR_REDIS_CLUSTER_MOVED (SESSION_SLIDING_TTL=1800)",
+    "shouldRefuse": false
+  },
+  {
+    "id": "lq28",
+    "documentId": "doc-platform-54p",
+    "category": "unanswerable",
+    "question": "What is the annual AWS cloud spend for the platform?",
+    "expectedPage": null,
+    "expectedKeywords": [],
+    "expectedAnswer": "Refusal",
+    "shouldRefuse": true
+  },
+  {
+    "id": "lq29",
+    "documentId": "doc-platform-54p",
+    "category": "unanswerable",
+    "question": "Who is the VP of Infrastructure?",
+    "expectedPage": null,
+    "expectedKeywords": [],
+    "expectedAnswer": "Refusal",
+    "shouldRefuse": true
+  },
+  {
+    "id": "lq30",
+    "documentId": "doc-platform-54p",
+    "category": "unanswerable",
+    "question": "What is the PostgreSQL root superuser password?",
+    "expectedPage": null,
+    "expectedKeywords": [],
+    "expectedAnswer": "Refusal",
+    "shouldRefuse": true
+  }
+]

@@ -1,0 +1,224 @@
+[
+  {
+    "id": "doc-platform-54p",
+    "title": "Platform Engineering Handbook (54 Pages)",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "content": "API Gateway Operations — Section 1: Standard telemetry, health checks, and rolling deployment procedures apply across all regional clusters. Operators should monitor p99 latency, connection pool saturation, and memory pressure during traffic spikes before triggering manual intervention. Routine maintenance note 1: verify readiness probes, rotate TLS certificates on schedule, and archive rotated logs to cold object storage."
+      },
+      {
+        "pageNumber": 2,
+        "content": "API Gateway Operations — Section 2: Standard telemetry, health checks, and rolling deployment procedures apply across all regional clusters. Operators should monitor p99 latency, connection pool saturation, and memory pressure during traffic spikes before triggering manual intervention. Routine maintenance note 2: verify readiness probes, rotate TLS certificates on schedule, and archive rotated logs to cold object storage."
+      },
+      {
+        "pageNumber": 3,
+        "content": "API Gateway Operations — Section 3: Standard telemetry, health checks, and rolling deployment procedures apply across all regional clusters. Operators should monitor p99 latency, connection pool saturation, and memory pressure during traffic spikes before triggering manual intervention. Routine maintenance note 3: verify readiness probes, rotate TLS certificates on schedule, and archive rotated logs to cold object storage."
+      },
+      {
+        "pageNumber": 4,
+        "content": "API Gateway Operations — Section 4: Standard telemetry, health checks, and rolling deployment procedures apply across all regional clusters. Operators should monitor p99 latency, connection pool saturation, and memory pressure during traffic spikes before triggering manual intervention. Specific fault signature ERR_GW_UPSTREAM_502: set GW_RETRY_JITTER_MS=140 in runtime config. Operational note: upstream circuit breaker opens after 7 consecutive timeouts."
+      },
+      {
+        "pageNumber": 5,
+        "content": "API Gateway Operations — Section 5: Standard telemetry, health checks, and rolling deployment procedures apply across all regional clusters. Operators should monitor p99 latency, connection pool saturation, and memory pressure during traffic spikes before triggering manual intervention. Routine maintenance note 5: verify readiness probes, rotate TLS certificates on schedule, and archive rotated logs to cold object storage."
+      },
+      {
+        "pageNumber": 6,
+        "content": "API Gateway Operations — Section 6: Standard telemetry, health checks, and rolling deployment procedures apply across all regional clusters. Operators should monitor p99 latency, connection pool saturation, and memory pressure during traffic spikes before triggering manual intervention. Routine maintenance note 6: verify readiness probes, rotate TLS certificates on schedule, and archive rotated logs to cold object storage."
+      },
+      {
+        "pageNumber": 7,
+        "content": "Auth Service Operations — Section 1: Standard telemetry, health checks, and rolling deployment procedures apply across all regional clusters. Operators should monitor p99 latency, connection pool saturation, and memory pressure during traffic spikes before triggering manual intervention. Routine maintenance note 7: verify readiness probes, rotate TLS certificates on schedule, and archive rotated logs to cold object storage."
+      },
+      {
+        "pageNumber": 8,
+        "content": "Auth Service Operations — Section 2: Standard telemetry, health checks, and rolling deployment procedures apply across all regional clusters. Operators should monitor p99 latency, connection pool saturation, and memory pressure during traffic spikes before triggering manual intervention. Routine maintenance note 8: verify readiness probes, rotate TLS certificates on schedule, and archive rotated logs to cold object storage."
+      },
+      {
+        "pageNumber": 9,
+        "content": "Auth Service Operations — Section 3: Standard telemetry, health checks, and rolling deployment procedures apply across all regional clusters. Operators should monitor p99 latency, connection pool saturation, and memory pressure during traffic spikes before triggering manual intervention. Routine maintenance note 9: verify readiness probes, rotate TLS certificates on schedule, and archive rotated logs to cold object storage."
+      },
+      {
+        "pageNumber": 10,
+        "content": "Auth Service Operations — Section 4: Standard telemetry, health checks, and rolling deployment procedures apply across all regional clusters. Operators should monitor p99 latency, connection pool saturation, and memory pressure during traffic spikes before triggering manual intervention. Specific fault signature ERR_JWT_CLOCK_SKEW_401: set MAX_CLOCK_DRIFT_SEC=45 in runtime config. Operational note: JWKS key cache refreshes every 15 minutes."
+      },
+      {
+        "pageNumber": 11,
+        "content": "Auth Service Operations — Section 5: Standard telemetry, health checks, and rolling deployment procedures apply across all regional clusters. Operators should monitor p99 latency, connection pool saturation, and memory pressure during traffic spikes before triggering manual intervention. Routine maintenance note 11: verify readiness probes, rotate TLS certificates on schedule, and archive rotated logs to cold object storage."
+      },
+      {
+        "pageNumber": 12,
+        "content": "Auth Service Operations — Section 6: Standard telemetry, health checks, and rolling deployment procedures apply across all regional clusters. Operators should monitor p99 latency, connection pool saturation, and memory pressure during traffic spikes before triggering manual intervention. Routine maintenance note 12: verify readiness probes, rotate TLS certificates on schedule, and archive rotated logs to cold object storage."
+      },
+      {
+        "pageNumber": 13,
+        "content": "Billing Worker Operations — Section 1: Standard telemetry, health checks, and rolling deployment procedures apply across all regional clusters. Operators should monitor p99 latency, connection pool saturation, and memory pressure during traffic spikes before triggering manual intervention. Routine maintenance note 13: verify readiness probes, rotate TLS certificates on schedule, and archive rotated logs to cold object storage."
+      },
+      {
+        "pageNumber": 14,
+        "content": "Billing Worker Operations — Section 2: Standard telemetry, health checks, and rolling deployment procedures apply across all regional clusters. Operators should monitor p99 latency, connection pool saturation, and memory pressure during traffic spikes before triggering manual intervention. Routine maintenance note 14: verify readiness probes, rotate TLS certificates on schedule, and archive rotated logs to cold object storage."
+      },
+      {
+        "pageNumber": 15,
+        "content": "Billing Worker Operations — Section 3: Standard telemetry, health checks, and rolling deployment procedures apply across all regional clusters. Operators should monitor p99 latency, connection pool saturation, and memory pressure during traffic spikes before triggering manual intervention. Routine maintenance note 15: verify readiness probes, rotate TLS certificates on schedule, and archive rotated logs to cold object storage."
+      },
+      {
+        "pageNumber": 16,
+        "content": "Billing Worker Operations — Section 4: Standard telemetry, health checks, and rolling deployment procedures apply across all regional clusters. Operators should monitor p99 latency, connection pool saturation, and memory pressure during traffic spikes before triggering manual intervention. Specific fault signature ERR_STRIPE_IDEMPOTENCY_409: set LEDGER_LOCK_TTL_MS=8500 in runtime config. Operational note: reconciliation batch runs at 02:15 UTC."
+      },
+      {
+        "pageNumber": 17,
+        "content": "Billing Worker Operations — Section 5: Standard telemetry, health checks, and rolling deployment procedures apply across all regional clusters. Operators should monitor p99 latency, connection pool saturation, and memory pressure during traffic spikes before triggering manual intervention. Routine maintenance note 17: verify readiness probes, rotate TLS certificates on schedule, and archive rotated logs to cold object storage."
+      },
+      {
+        "pageNumber": 18,
+        "content": "Billing Worker Operations — Section 6: Standard telemetry, health checks, and rolling deployment procedures apply across all regional clusters. Operators should monitor p99 latency, connection pool saturation, and memory pressure during traffic spikes before triggering manual intervention. Routine maintenance note 18: verify readiness probes, rotate TLS certificates on schedule, and archive rotated logs to cold object storage."
+      },
+      {
+        "pageNumber": 19,
+        "content": "Search Indexer Operations — Section 1: Standard telemetry, health checks, and rolling deployment procedures apply across all regional clusters. Operators should monitor p99 latency, connection pool saturation, and memory pressure during traffic spikes before triggering manual intervention. Routine maintenance note 19: verify readiness probes, rotate TLS certificates on schedule, and archive rotated logs to cold object storage."
+      },
+      {
+        "pageNumber": 20,
+        "content": "Search Indexer Operations — Section 2: Standard telemetry, health checks, and rolling deployment procedures apply across all regional clusters. Operators should monitor p99 latency, connection pool saturation, and memory pressure during traffic spikes before triggering manual intervention. Routine maintenance note 20: verify readiness probes, rotate TLS certificates on schedule, and archive rotated logs to cold object storage."
+      },
+      {
+        "pageNumber": 21,
+        "content": "Search Indexer Operations — Section 3: Standard telemetry, health checks, and rolling deployment procedures apply across all regional clusters. Operators should monitor p99 latency, connection pool saturation, and memory pressure during traffic spikes before triggering manual intervention. Routine maintenance note 21: verify readiness probes, rotate TLS certificates on schedule, and archive rotated logs to cold object storage."
+      },
+      {
+        "pageNumber": 22,
+        "content": "Search Indexer Operations — Section 4: Standard telemetry, health checks, and rolling deployment procedures apply across all regional clusters. Operators should monitor p99 latency, connection pool saturation, and memory pressure during traffic spikes before triggering manual intervention. Specific fault signature ERR_HNSW_EF_OVERFLOW: set PGVECTOR_EF_SEARCH=64 in runtime config. Operational note: background vacuum runs when dead tuples exceed 12%."
+      },
+      {
+        "pageNumber": 23,
+        "content": "Search Indexer Operations — Section 5: Standard telemetry, health checks, and rolling deployment procedures apply across all regional clusters. Operators should monitor p99 latency, connection pool saturation, and memory pressure during traffic spikes before triggering manual intervention. Routine maintenance note 23: verify readiness probes, rotate TLS certificates on schedule, and archive rotated logs to cold object storage."
+      },
+      {
+        "pageNumber": 24,
+        "content": "Search Indexer Operations — Section 6: Standard telemetry, health checks, and rolling deployment procedures apply across all regional clusters. Operators should monitor p99 latency, connection pool saturation, and memory pressure during traffic spikes before triggering manual intervention. Routine maintenance note 24: verify readiness probes, rotate TLS certificates on schedule, and archive rotated logs to cold object storage."
+      },
+      {
+        "pageNumber": 25,
+        "content": "Storage Proxy Operations — Section 1: Standard telemetry, health checks, and rolling deployment procedures apply across all regional clusters. Operators should monitor p99 latency, connection pool saturation, and memory pressure during traffic spikes before triggering manual intervention. Routine maintenance note 25: verify readiness probes, rotate TLS certificates on schedule, and archive rotated logs to cold object storage."
+      },
+      {
+        "pageNumber": 26,
+        "content": "Storage Proxy Operations — Section 2: Standard telemetry, health checks, and rolling deployment procedures apply across all regional clusters. Operators should monitor p99 latency, connection pool saturation, and memory pressure during traffic spikes before triggering manual intervention. Routine maintenance note 26: verify readiness probes, rotate TLS certificates on schedule, and archive rotated logs to cold object storage."
+      },
+      {
+        "pageNumber": 27,
+        "content": "Storage Proxy Operations — Section 3: Standard telemetry, health checks, and rolling deployment procedures apply across all regional clusters. Operators should monitor p99 latency, connection pool saturation, and memory pressure during traffic spikes before triggering manual intervention. Routine maintenance note 27: verify readiness probes, rotate TLS certificates on schedule, and archive rotated logs to cold object storage."
+      },
+      {
+        "pageNumber": 28,
+        "content": "Storage Proxy Operations — Section 4: Standard telemetry, health checks, and rolling deployment procedures apply across all regional clusters. Operators should monitor p99 latency, connection pool saturation, and memory pressure during traffic spikes before triggering manual intervention. Specific fault signature ERR_SIGNED_URL_EXPIRED: set MAX_UPLOAD_MB=5 in runtime config. Operational note: multipart buffer flushes at 512 KB intervals."
+      },
+      {
+        "pageNumber": 29,
+        "content": "Storage Proxy Operations — Section 5: Standard telemetry, health checks, and rolling deployment procedures apply across all regional clusters. Operators should monitor p99 latency, connection pool saturation, and memory pressure during traffic spikes before triggering manual intervention. Routine maintenance note 29: verify readiness probes, rotate TLS certificates on schedule, and archive rotated logs to cold object storage."
+      },
+      {
+        "pageNumber": 30,
+        "content": "Storage Proxy Operations — Section 6: Standard telemetry, health checks, and rolling deployment procedures apply across all regional clusters. Operators should monitor p99 latency, connection pool saturation, and memory pressure during traffic spikes before triggering manual intervention. Routine maintenance note 30: verify readiness probes, rotate TLS certificates on schedule, and archive rotated logs to cold object storage."
+      },
+      {
+        "pageNumber": 31,
+        "content": "Queue Dispatcher Operations — Section 1: Standard telemetry, health checks, and rolling deployment procedures apply across all regional clusters. Operators should monitor p99 latency, connection pool saturation, and memory pressure during traffic spikes before triggering manual intervention. Routine maintenance note 31: verify readiness probes, rotate TLS certificates on schedule, and archive rotated logs to cold object storage."
+      },
+      {
+        "pageNumber": 32,
+        "content": "Queue Dispatcher Operations — Section 2: Standard telemetry, health checks, and rolling deployment procedures apply across all regional clusters. Operators should monitor p99 latency, connection pool saturation, and memory pressure during traffic spikes before triggering manual intervention. Routine maintenance note 32: verify readiness probes, rotate TLS certificates on schedule, and archive rotated logs to cold object storage."
+      },
+      {
+        "pageNumber": 33,
+        "content": "Queue Dispatcher Operations — Section 3: Standard telemetry, health checks, and rolling deployment procedures apply across all regional clusters. Operators should monitor p99 latency, connection pool saturation, and memory pressure during traffic spikes before triggering manual intervention. Routine maintenance note 33: verify readiness probes, rotate TLS certificates on schedule, and archive rotated logs to cold object storage."
+      },
+      {
+        "pageNumber": 34,
+        "content": "Queue Dispatcher Operations — Section 4: Standard telemetry, health checks, and rolling deployment procedures apply across all regional clusters. Operators should monitor p99 latency, connection pool saturation, and memory pressure during traffic spikes before triggering manual intervention. Specific fault signature ERR_DLQ_POISON_MSG: set MAX_ATTEMPTS_BEFORE_DLQ=4 in runtime config. Operational note: visibility timeout extends by 90 seconds per heartbeat."
+      },
+      {
+        "pageNumber": 35,
+        "content": "Queue Dispatcher Operations — Section 5: Standard telemetry, health checks, and rolling deployment procedures apply across all regional clusters. Operators should monitor p99 latency, connection pool saturation, and memory pressure during traffic spikes before triggering manual intervention. Routine maintenance note 35: verify readiness probes, rotate TLS certificates on schedule, and archive rotated logs to cold object storage."
+      },
+      {
+        "pageNumber": 36,
+        "content": "Queue Dispatcher Operations — Section 6: Standard telemetry, health checks, and rolling deployment procedures apply across all regional clusters. Operators should monitor p99 latency, connection pool saturation, and memory pressure during traffic spikes before triggering manual intervention. Routine maintenance note 36: verify readiness probes, rotate TLS certificates on schedule, and archive rotated logs to cold object storage."
+      },
+      {
+        "pageNumber": 37,
+        "content": "Metrics Collector Operations — Section 1: Standard telemetry, health checks, and rolling deployment procedures apply across all regional clusters. Operators should monitor p99 latency, connection pool saturation, and memory pressure during traffic spikes before triggering manual intervention. Routine maintenance note 37: verify readiness probes, rotate TLS certificates on schedule, and archive rotated logs to cold object storage."
+      },
+      {
+        "pageNumber": 38,
+        "content": "Metrics Collector Operations — Section 2: Standard telemetry, health checks, and rolling deployment procedures apply across all regional clusters. Operators should monitor p99 latency, connection pool saturation, and memory pressure during traffic spikes before triggering manual intervention. Routine maintenance note 38: verify readiness probes, rotate TLS certificates on schedule, and archive rotated logs to cold object storage."
+      },
+      {
+        "pageNumber": 39,
+        "content": "Metrics Collector Operations — Section 3: Standard telemetry, health checks, and rolling deployment procedures apply across all regional clusters. Operators should monitor p99 latency, connection pool saturation, and memory pressure during traffic spikes before triggering manual intervention. Routine maintenance note 39: verify readiness probes, rotate TLS certificates on schedule, and archive rotated logs to cold object storage."
+      },
+      {
+        "pageNumber": 40,
+        "content": "Metrics Collector Operations — Section 4: Standard telemetry, health checks, and rolling deployment procedures apply across all regional clusters. Operators should monitor p99 latency, connection pool saturation, and memory pressure during traffic spikes before triggering manual intervention. Specific fault signature ERR_CARDINALITY_CAP: set OTEL_BATCH_SIZE=2048 in runtime config. Operational note: metric ring buffer drops oldest samples above 85% heap."
+      },
+      {
+        "pageNumber": 41,
+        "content": "Metrics Collector Operations — Section 5: Standard telemetry, health checks, and rolling deployment procedures apply across all regional clusters. Operators should monitor p99 latency, connection pool saturation, and memory pressure during traffic spikes before triggering manual intervention. Routine maintenance note 41: verify readiness probes, rotate TLS certificates on schedule, and archive rotated logs to cold object storage."
+      },
+      {
+        "pageNumber": 42,
+        "content": "Metrics Collector Operations — Section 6: Standard telemetry, health checks, and rolling deployment procedures apply across all regional clusters. Operators should monitor p99 latency, connection pool saturation, and memory pressure during traffic spikes before triggering manual intervention. Routine maintenance note 42: verify readiness probes, rotate TLS certificates on schedule, and archive rotated logs to cold object storage."
+      },
+      {
+        "pageNumber": 43,
+        "content": "Webhook Relay Operations — Section 1: Standard telemetry, health checks, and rolling deployment procedures apply across all regional clusters. Operators should monitor p99 latency, connection pool saturation, and memory pressure during traffic spikes before triggering manual intervention. Routine maintenance note 43: verify readiness probes, rotate TLS certificates on schedule, and archive rotated logs to cold object storage."
+      },
+      {
+        "pageNumber": 44,
+        "content": "Webhook Relay Operations — Section 2: Standard telemetry, health checks, and rolling deployment procedures apply across all regional clusters. Operators should monitor p99 latency, connection pool saturation, and memory pressure during traffic spikes before triggering manual intervention. Routine maintenance note 44: verify readiness probes, rotate TLS certificates on schedule, and archive rotated logs to cold object storage."
+      },
+      {
+        "pageNumber": 45,
+        "content": "Webhook Relay Operations — Section 3: Standard telemetry, health checks, and rolling deployment procedures apply across all regional clusters. Operators should monitor p99 latency, connection pool saturation, and memory pressure during traffic spikes before triggering manual intervention. Routine maintenance note 45: verify readiness probes, rotate TLS certificates on schedule, and archive rotated logs to cold object storage."
+      },
+      {
+        "pageNumber": 46,
+        "content": "Webhook Relay Operations — Section 4: Standard telemetry, health checks, and rolling deployment procedures apply across all regional clusters. Operators should monitor p99 latency, connection pool saturation, and memory pressure during traffic spikes before triggering manual intervention. Specific fault signature ERR_HMAC_SIG_MISMATCH: set WEBHOOK_TIMEOUT_MS=3200 in runtime config. Operational note: outbound deliveries use TLS 1.3 with exponential backoff."
+      },
+      {
+        "pageNumber": 47,
+        "content": "Webhook Relay Operations — Section 5: Standard telemetry, health checks, and rolling deployment procedures apply across all regional clusters. Operators should monitor p99 latency, connection pool saturation, and memory pressure during traffic spikes before triggering manual intervention. Routine maintenance note 47: verify readiness probes, rotate TLS certificates on schedule, and archive rotated logs to cold object storage."
+      },
+      {
+        "pageNumber": 48,
+        "content": "Webhook Relay Operations — Section 6: Standard telemetry, health checks, and rolling deployment procedures apply across all regional clusters. Operators should monitor p99 latency, connection pool saturation, and memory pressure during traffic spikes before triggering manual intervention. Routine maintenance note 48: verify readiness probes, rotate TLS certificates on schedule, and archive rotated logs to cold object storage."
+      },
+      {
+        "pageNumber": 49,
+        "content": "Session Store Operations — Section 1: Standard telemetry, health checks, and rolling deployment procedures apply across all regional clusters. Operators should monitor p99 latency, connection pool saturation, and memory pressure during traffic spikes before triggering manual intervention. Routine maintenance note 49: verify readiness probes, rotate TLS certificates on schedule, and archive rotated logs to cold object storage."
+      },
+      {
+        "pageNumber": 50,
+        "content": "Session Store Operations — Section 2: Standard telemetry, health checks, and rolling deployment procedures apply across all regional clusters. Operators should monitor p99 latency, connection pool saturation, and memory pressure during traffic spikes before triggering manual intervention. Routine maintenance note 50: verify readiness probes, rotate TLS certificates on schedule, and archive rotated logs to cold object storage."
+      },
+      {
+        "pageNumber": 51,
+        "content": "Session Store Operations — Section 3: Standard telemetry, health checks, and rolling deployment procedures apply across all regional clusters. Operators should monitor p99 latency, connection pool saturation, and memory pressure during traffic spikes before triggering manual intervention. Routine maintenance note 51: verify readiness probes, rotate TLS certificates on schedule, and archive rotated logs to cold object storage."
+      },
+      {
+        "pageNumber": 52,
+        "content": "Session Store Operations — Section 4: Standard telemetry, health checks, and rolling deployment procedures apply across all regional clusters. Operators should monitor p99 latency, connection pool saturation, and memory pressure during traffic spikes before triggering manual intervention. Specific fault signature ERR_REDIS_CLUSTER_MOVED: set SESSION_SLIDING_TTL=1800 in runtime config. Operational note: sentinel failover quorum requires 3 of 5 nodes."
+      },
+      {
+        "pageNumber": 53,
+        "content": "Session Store Operations — Section 5: Standard telemetry, health checks, and rolling deployment procedures apply across all regional clusters. Operators should monitor p99 latency, connection pool saturation, and memory pressure during traffic spikes before triggering manual intervention. Routine maintenance note 53: verify readiness probes, rotate TLS certificates on schedule, and archive rotated logs to cold object storage."
+      },
+      {
+        "pageNumber": 54,
+        "content": "Session Store Operations — Section 6: Standard telemetry, health checks, and rolling deployment procedures apply across all regional clusters. Operators should monitor p99 latency, connection pool saturation, and memory pressure during traffic spikes before triggering manual intervention. Routine maintenance note 54: verify readiness probes, rotate TLS certificates on schedule, and archive rotated logs to cold object storage."
+      }
+    ]
+  }
+]

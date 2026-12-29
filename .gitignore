@@ -39,6 +39,7 @@ yarn-error.log*
 
 # local eval embedding cache
 evals/.cache-embeddings.json
+evals/.cache-large-embeddings.json
 
 # typescript
 *.tsbuildinfo
