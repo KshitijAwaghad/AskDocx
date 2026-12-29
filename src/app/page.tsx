@@ -13,21 +13,30 @@ export default function HomePage() {
         {/* Hero + Signature Interactive Demo */}
         <section className="mx-auto max-w-6xl px-6 pb-20 pt-14 sm:pt-20">
           <div className="max-w-3xl">
-            <p className="font-mono text-xs uppercase tracking-widest text-accent">
+            <p className="animate-fade-up font-mono text-xs uppercase tracking-widest text-accent">
               Citation-First Document Q&amp;A
             </p>
-            <h1 className="mt-3 font-display text-4xl font-medium tracking-tight text-ink sm:text-5xl">
+            <h1
+              style={{ animationDelay: "60ms" }}
+              className="animate-fade-up mt-3 font-display text-4xl font-medium tracking-tight text-ink sm:text-5xl"
+            >
               Ask your documents. Verify every line.
             </h1>
-            <p className="mt-4 text-base leading-relaxed text-ink-secondary sm:text-lg">
+            <p
+              style={{ animationDelay: "120ms" }}
+              className="animate-fade-up mt-4 text-base leading-relaxed text-ink-secondary sm:text-lg"
+            >
               Upload PDFs or notes, ask a question, and inspect the exact
               passage behind every claim. When the document doesn&apos;t have
               the answer, AskDocx says so instead of guessing.
             </p>
-            <div className="mt-6 flex flex-wrap items-center gap-4">
+            <div
+              style={{ animationDelay: "180ms" }}
+              className="animate-fade-up mt-6 flex flex-wrap items-center gap-4"
+            >
               <Link
                 href="/login"
-                className="rounded-md bg-accent px-5 py-2.5 text-sm font-medium text-ink-inverse shadow-xs transition-colors hover:bg-accent-hover"
+                className="rounded-md bg-accent px-5 py-2.5 text-sm font-medium text-ink-inverse shadow-xs transition-all hover:-translate-y-0.5 hover:bg-accent-hover"
               >
                 Upload a document
               </Link>
@@ -40,7 +49,9 @@ export default function HomePage() {
             </div>
           </div>
 
-          <HeroDemo />
+          <div style={{ animationDelay: "240ms" }} className="animate-fade-up">
+            <HeroDemo />
+          </div>
         </section>
 
         <ScrollWalkthrough />

@@ -203,12 +203,22 @@ export function UploadPanel() {
       </div>
 
       {busy && (
-        <p
-          role="status"
-          className="mt-3 font-mono text-xs text-accent"
-        >
-          {STAGE_LABEL[stage]}
-        </p>
+        <div className="mt-3 space-y-1.5" role="status">
+          <p className="font-mono text-xs text-accent">{STAGE_LABEL[stage]}</p>
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-subtle">
+            <div
+              style={{
+                width:
+                  stage === "signing"
+                    ? "30%"
+                    : stage === "uploading"
+                      ? "62%"
+                      : "92%",
+              }}
+              className="h-full rounded-full bg-accent transition-all duration-500 ease-out"
+            />
+          </div>
+        </div>
       )}
 
       {error && (

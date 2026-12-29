@@ -313,7 +313,7 @@ export function DocumentChatWorkspace({
             {messages.map((msg) => (
               <div
                 key={msg.id}
-                className={`rounded-md border p-3.5 text-sm ${
+                className={`animate-fade-up rounded-md border p-3.5 text-sm ${
                   msg.role === "user"
                     ? "border-border-subtle bg-page"
                     : msg.refused

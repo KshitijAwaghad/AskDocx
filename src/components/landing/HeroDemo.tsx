@@ -116,6 +116,7 @@ export function HeroDemo() {
       {/* Desktop SVG leader line */}
       {connector && (
         <svg
+          key={activeQuestion.id}
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-10 hidden h-full w-full overflow-visible md:block"
         >
@@ -128,7 +129,14 @@ export function HeroDemo() {
             fill="none"
             stroke="var(--accent-primary)"
             strokeWidth="1.75"
-            strokeDasharray="4 3"
+            className="animate-line-draw"
+          />
+          <circle
+            cx={connector.x1}
+            cy={connector.y1}
+            r="6"
+            fill="var(--accent-primary)"
+            className="animate-pulse-ring"
           />
           <circle
             cx={connector.x1}
@@ -173,9 +181,9 @@ export function HeroDemo() {
                 ref={(el) => {
                   passageRefs.current[passage.id] = el;
                 }}
-                className={`rounded-md border-l-2 px-3.5 py-2.5 transition-colors duration-200 ${
+                className={`rounded-md border-l-2 px-3.5 py-2.5 transition-all duration-300 ease-out ${
                   isCited
-                    ? "border-l-[var(--accent-highlight-border)] bg-highlight"
+                    ? "translate-x-1 border-l-[var(--accent-highlight-border)] bg-highlight shadow-xs"
                     : "border-l-transparent bg-subtle/40"
                 } ${pulsePassage && isCited ? "ring-2 ring-accent/40" : ""}`}
               >

@@ -115,8 +115,19 @@ export function ScrollWalkthrough() {
         </h2>
 
         <div className="mt-12 grid grid-cols-1 gap-10 lg:grid-cols-12">
-          {/* Left column: scrollable narrative steps */}
-          <div className="space-y-6 lg:col-span-6">
+          {/* Left column: scrollable narrative steps with vertical progress rail */}
+          <div className="relative space-y-6 pl-5 lg:col-span-6">
+            <div
+              aria-hidden="true"
+              className="absolute bottom-2 left-0 top-2 w-0.5 rounded-full bg-border-subtle"
+            >
+              <div
+                style={{
+                  height: `${((activeIndex + 1) / PIPELINE_STEPS.length) * 100}%`,
+                }}
+                className="w-full rounded-full bg-accent transition-all duration-500 ease-out"
+              />
+            </div>
             {PIPELINE_STEPS.map((step, index) => {
               const isActive = index === activeIndex;
               return (
@@ -173,13 +184,15 @@ export function ScrollWalkthrough() {
                   </div>
                 </div>
 
-                <p className="mt-4 font-mono text-xs uppercase tracking-wider text-ink-muted">
-                  {currentStep.artifactTitle}
-                </p>
+                <div key={currentStep.id} className="animate-fade-up">
+                  <p className="mt-4 font-mono text-xs uppercase tracking-wider text-ink-muted">
+                    {currentStep.artifactTitle}
+                  </p>
 
-                <pre className="mt-3 overflow-x-auto rounded-md border border-border-subtle bg-subtle/60 p-4 font-mono text-xs leading-relaxed text-ink">
-                  {currentStep.artifactLines.join("\n")}
-                </pre>
+                  <pre className="mt-3 overflow-x-auto rounded-md border border-border-subtle bg-subtle/60 p-4 font-mono text-xs leading-relaxed text-ink">
+                    {currentStep.artifactLines.join("\n")}
+                  </pre>
+                </div>
               </div>
             </div>
           </div>
