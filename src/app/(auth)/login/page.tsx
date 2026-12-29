@@ -7,19 +7,25 @@ import {
 } from "@/lib/supabase/config";
 
 interface LoginPageProps {
-  searchParams: Promise<{ next?: string }>;
+  searchParams: Promise<{ next?: string; error?: string }>;
 }
 
 async function LoginCardBody({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string }>;
+  searchParams: Promise<{ next?: string; error?: string }>;
 }) {
   const params = await searchParams;
   const nextPath = sanitizeRedirectPath(params.next, "/dashboard");
   const configured = isSupabaseConfigured();
 
-  return <LoginForm configured={configured} nextPath={nextPath} />;
+  return (
+    <LoginForm
+      configured={configured}
+      nextPath={nextPath}
+      initialError={params.error ?? null}
+    />
+  );
 }
 
 export default function LoginPage({ searchParams }: LoginPageProps) {

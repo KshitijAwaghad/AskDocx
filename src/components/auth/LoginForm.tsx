@@ -7,9 +7,14 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 interface LoginFormProps {
   configured: boolean;
   nextPath: string;
+  initialError?: string | null;
 }
 
-export function LoginForm({ configured, nextPath }: LoginFormProps) {
+export function LoginForm({
+  configured,
+  nextPath,
+  initialError = null,
+}: LoginFormProps) {
   const router = useRouter();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
@@ -18,7 +23,7 @@ export function LoginForm({ configured, nextPath }: LoginFormProps) {
   const [oauthLoading, setOauthLoading] = useState<"google" | "github" | null>(
     null
   );
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(initialError);
   const [message, setMessage] = useState<string | null>(null);
 
   if (!configured) {
