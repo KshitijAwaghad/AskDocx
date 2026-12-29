@@ -27,8 +27,17 @@ jobs:
       - name: Type check
         run: npm run typecheck
 
-      - name: Test
+      - name: Unit tests
         run: npm test
 
       - name: Build
         run: npm run build
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: E2E tests
+        run: npm run test:e2e
+
+      - name: Lighthouse CI (90+ scores)
+        run: npx @lhci/cli@0.14.x autorun

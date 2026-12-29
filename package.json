@@ -9,6 +9,7 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:e2e": "playwright test",
     "eval": "tsx evals/run-eval.ts",
     "eval:large": "tsx evals/run-large-eval.ts"
   },
@@ -25,6 +26,7 @@
     "unpdf": "^3.1.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^22.20.8",
     "@types/react": "^19",
