@@ -3,6 +3,7 @@
 import { useRef, useState, type FormEvent } from "react";
 import type { CitationItem } from "@/lib/rag/prompt";
 import { CitationChip } from "@/components/ui/CitationChip";
+import { CitedMarkdown } from "@/components/docs/CitedMarkdown";
 
 export interface DocumentChunkView {
   id: string;
@@ -259,9 +260,18 @@ export function DocumentChatWorkspace({
                       ? "Refusal · Weak Evidence"
                       : "AskDocx"}
                 </p>
-                <p className="mt-1.5 whitespace-pre-wrap leading-relaxed text-ink">
-                  {msg.content || (streaming ? "Thinking..." : "")}
-                </p>
+                {msg.role === "assistant" && msg.content ? (
+                  <CitedMarkdown
+                    content={msg.content}
+                    citations={msg.citations}
+                    highlightedChunkId={highlightedChunkId}
+                    onJumpToChunk={jumpToChunk}
+                  />
+                ) : (
+                  <p className="mt-1.5 whitespace-pre-wrap leading-relaxed text-ink">
+                    {msg.content || (streaming ? "Thinking..." : "")}
+                  </p>
+                )}
 
                 {msg.citations.length > 0 && (
                   <div className="mt-3 flex flex-wrap gap-1.5 border-t border-border-subtle pt-2.5">
