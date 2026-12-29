@@ -44,7 +44,7 @@ flowchart LR
 
 ---
 
-## Tech Stack (100% Free Tier)
+## Tech Stack
 
 | Layer | Choice | Why |
 | :--- | :--- | :--- |
@@ -85,15 +85,6 @@ Evaluated against two reproducible datasets in `evals/`:
 
 ---
 
-## Engineering Trade-Offs
-
-- **768-dim truncated embeddings (`gemini-embedding-001`)**: Cuts `pgvector` storage and HNSW index size by 4x compared to 3072-dim vectors to fit comfortably inside Supabase's 500 MB free tier.
-- **Postgres Hybrid RRF over a cross-encoder reranker**: Fuses dense similarity with `ts_rank_cd` in one SQL query with zero extra API calls—critical under Gemini's 15 RPM free-tier limit.
-- **Next.js `after()` + Postgres `usage_logs` over Redis/Inngest**: Keeps background processing, rate limiting, and token tracking 100% free with zero extra infrastructure, bounded only by single-invocation serverless limits (mitigated by our 5 MB upload cap).
-- **Native browser PDF viewer (`<iframe src="signedUrl#page=N">`) over `pdfjs-dist`**: Adds 0 KB to the client JS bundle and avoids Turbopack worker-bundling complexity while preserving instant `#page=` citation jumps.
-
----
-
 ## Project Structure
 
 ```text
@@ -125,7 +116,7 @@ AskDocs/
    npm install
    ```
 2. **Configure environment variables:**
-   Copy `.env.example` to `.env.local` and fill in:
+   Fill in:
    - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` from [supabase.com](https://supabase.com)
    - `GOOGLE_GENERATIVE_AI_API_KEY` from [aistudio.google.com](https://aistudio.google.com)
 3. **Run SQL migrations in order** in your Supabase **SQL Editor**:
@@ -161,6 +152,6 @@ npm run eval:large  # 54-page Vector vs. Hybrid RRF retrieval benchmark
 
 1. Push this repository to GitHub (`.env.local` and eval caches are gitignored).
 2. Import the repository at [vercel.com/new](https://vercel.com/new).
-3. Add all variables from `.env.example` in **Project Settings → Environment Variables**, setting `NEXT_PUBLIC_APP_URL` to your `https://<your-app>.vercel.app` URL.
+3. Add all variables from `.env.local` in **Project Settings → Environment Variables**, setting `NEXT_PUBLIC_APP_URL` to your `https://<your-app>.vercel.app` URL.
 4. Deploy.
 5. In Supabase **Authentication → URL Configuration**, add `https://<your-app>.vercel.app/auth/callback` to **Redirect URLs** (and optionally enable **Google** / **GitHub** under **Authentication → Providers** for one-click OAuth).
