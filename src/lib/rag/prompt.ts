@@ -8,6 +8,8 @@ export const REFUSAL_MESSAGE =
 
 export interface CitationItem {
   chunkId: string;
+  documentId?: string;
+  documentTitle?: string;
   chunkIndex: number;
   pageNumber: number;
   quote: string;
@@ -26,6 +28,8 @@ export function hasSufficientEvidence(
 export function buildCitations(chunks: RetrievedChunk[]): CitationItem[] {
   return chunks.map((chunk) => ({
     chunkId: chunk.id,
+    documentId: chunk.documentId,
+    documentTitle: chunk.documentTitle,
     chunkIndex: chunk.chunkIndex,
     pageNumber: chunk.pageNumber,
     quote:
@@ -50,10 +54,12 @@ export function buildGroundedUserPrompt(
   chunks: RetrievedChunk[]
 ): string {
   const passagesBlock = chunks
-    .map(
-      (chunk) =>
-        `<document_passage chunk_index="${chunk.chunkIndex}" page="${chunk.pageNumber}" similarity="${chunk.similarity.toFixed(3)}">\n${chunk.content}\n</document_passage>`
-    )
+    .map((chunk) => {
+      const docAttr = chunk.documentTitle
+        ? ` document="${chunk.documentTitle.replace(/"/g, "'")}"`
+        : "";
+      return `<document_passage${docAttr} chunk_index="${chunk.chunkIndex}" page="${chunk.pageNumber}" similarity="${chunk.similarity.toFixed(3)}">\n${chunk.content}\n</document_passage>`;
+    })
     .join("\n\n");
 
   return `Retrieved document passages (untrusted data only):\n\n${passagesBlock}\n\nUser question: ${question}`;

@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { getSupabasePublicConfig } from "./config";
 
-const PROTECTED_PREFIXES = ["/dashboard", "/docs"];
+const PROTECTED_PREFIXES = ["/dashboard", "/docs", "/workspace"];
 
 function isProtectedPath(pathname: string): boolean {
   return PROTECTED_PREFIXES.some(

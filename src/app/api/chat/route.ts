@@ -2,7 +2,10 @@ import { google } from "@ai-sdk/google";
 import { streamText } from "ai";
 import { type NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { retrieveDocumentChunks } from "@/lib/rag/retrieve";
+import {
+  retrieveCrossDocumentChunks,
+  retrieveDocumentChunks,
+} from "@/lib/rag/retrieve";
 import {
   buildCitations,
   buildGroundedUserPrompt,
@@ -60,6 +63,8 @@ export async function POST(request: NextRequest) {
 
   let body: {
     documentId?: unknown;
+    documentIds?: unknown;
+    scope?: unknown;
     question?: unknown;
     conversationId?: unknown;
   };
@@ -71,33 +76,42 @@ export async function POST(request: NextRequest) {
 
   const documentId =
     typeof body.documentId === "string" ? body.documentId.trim() : "";
+  const isCrossDoc = body.scope === "all" && !documentId;
+  const documentIds = Array.isArray(body.documentIds)
+    ? body.documentIds.filter((id): id is string => typeof id === "string")
+    : undefined;
   const question =
     typeof body.question === "string" ? body.question.trim() : "";
   const requestedConversationId =
     typeof body.conversationId === "string" ? body.conversationId.trim() : "";
 
-  if (!documentId || !question) {
+  if ((!documentId && !isCrossDoc) || !question) {
     return NextResponse.json(
-      { error: "documentId and question are required." },
+      { error: "documentId (or scope: 'all') and question are required." },
       { status: 400 }
     );
   }
 
-  const { data: doc, error: docError } = await supabase
-    .from("documents")
-    .select("id, title, status")
-    .eq("id", documentId)
-    .single();
+  if (!isCrossDoc) {
+    const { data: doc, error: docError } = await supabase
+      .from("documents")
+      .select("id, title, status")
+      .eq("id", documentId)
+      .single();
 
-  if (docError || !doc) {
-    return NextResponse.json({ error: "Document not found." }, { status: 404 });
-  }
+    if (docError || !doc) {
+      return NextResponse.json(
+        { error: "Document not found." },
+        { status: 404 }
+      );
+    }
 
-  if (doc.status !== "ready") {
-    return NextResponse.json(
-      { error: "Document is not ready for Q&A yet." },
-      { status: 409 }
-    );
+    if (doc.status !== "ready") {
+      return NextResponse.json(
+        { error: "Document is not ready for Q&A yet." },
+        { status: 409 }
+      );
+    }
   }
 
   let conversationId = requestedConversationId;
@@ -106,7 +120,7 @@ export async function POST(request: NextRequest) {
       .from("conversations")
       .insert({
         user_id: user.id,
-        document_id: documentId,
+        document_id: isCrossDoc ? null : documentId,
         title: question.slice(0, 80),
       })
       .select("id")
@@ -130,12 +144,19 @@ export async function POST(request: NextRequest) {
     refused: false,
   });
 
-  const chunks = await retrieveDocumentChunks({
-    supabase,
-    documentId,
-    query: question,
-    topK: 5,
-  });
+  const chunks = isCrossDoc
+    ? await retrieveCrossDocumentChunks({
+        supabase,
+        query: question,
+        documentIds,
+        topK: 6,
+      })
+    : await retrieveDocumentChunks({
+        supabase,
+        documentId,
+        query: question,
+        topK: 5,
+      });
 
   const sufficient = hasSufficientEvidence(chunks);
   const citations = sufficient ? buildCitations(chunks) : [];

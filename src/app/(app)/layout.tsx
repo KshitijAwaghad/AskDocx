@@ -34,12 +34,18 @@ async function AuthenticatedShell({
             >
               AskDocx
             </Link>
-            <nav aria-label="Workspace">
+            <nav aria-label="Workspace" className="flex items-center gap-5">
               <Link
                 href="/dashboard"
                 className="text-sm font-medium text-ink-secondary transition-colors hover:text-ink"
               >
                 Documents
+              </Link>
+              <Link
+                href="/workspace"
+                className="text-sm font-medium text-ink-secondary transition-colors hover:text-ink"
+              >
+                Cross-Doc Q&amp;A
               </Link>
             </nav>
           </div>
