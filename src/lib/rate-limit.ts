@@ -2,6 +2,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 export type UsageOperation = "embed" | "chat";
 
+export const MAX_QUERY_LENGTH = 2000;
+
 export const RATE_LIMITS: Record<
   UsageOperation,
   { maxRequests: number; windowSeconds: number }
@@ -20,6 +22,18 @@ const MODEL_PRICING_PER_MILLION: Record<
   "gemini-3.5-flash-lite": { input: 0.075, output: 0.3 },
   "gemini-embedding-001": { input: 0.02, output: 0 },
 };
+
+export function validateQueryLength(
+  text: string
+): { ok: true } | { ok: false; error: string } {
+  if (text.length > MAX_QUERY_LENGTH) {
+    return {
+      ok: false,
+      error: `Question exceeds the ${MAX_QUERY_LENGTH}-character limit.`,
+    };
+  }
+  return { ok: true };
+}
 
 export function estimateCostUsd(
   model: string,
@@ -40,12 +54,14 @@ export interface RateLimitResult {
   allowed: boolean;
   remaining: number;
   retryAfterSeconds: number;
+  logId: string | null;
+  error?: string;
 }
 
 export function evaluateRateLimitWindow(
   recentCount: number,
   operation: UsageOperation
-): RateLimitResult {
+): Omit<RateLimitResult, "logId"> {
   const { maxRequests, windowSeconds } = RATE_LIMITS[operation];
   const remaining = Math.max(0, maxRequests - recentCount);
   return {
@@ -55,55 +71,90 @@ export function evaluateRateLimitWindow(
   };
 }
 
-export async function checkUserRateLimit(params: {
+interface ConsumeRateLimitRow {
+  allowed: boolean;
+  remaining: number;
+  retry_after_seconds: number;
+  log_id: string | null;
+}
+
+/**
+ * Atomically checks the user's rate limit and reserves a single usage_logs row
+ * via Postgres advisory lock. Fails closed on database errors.
+ */
+export async function consumeRateLimit(params: {
   supabase: SupabaseClient;
-  userId: string;
   operation: UsageOperation;
+  model: string;
+  inputTokens?: number;
+  outputTokens?: number;
 }): Promise<RateLimitResult> {
-  const { supabase, userId, operation } = params;
-  const { windowSeconds } = RATE_LIMITS[operation];
-  const sinceIso = new Date(Date.now() - windowSeconds * 1000).toISOString();
+  const {
+    supabase,
+    operation,
+    model,
+    inputTokens = 0,
+    outputTokens = 0,
+  } = params;
 
-  const { count, error } = await supabase
-    .from("usage_logs")
-    .select("id", { count: "exact", head: true })
-    .eq("user_id", userId)
-    .eq("operation", operation)
-    .gte("created_at", sinceIso);
+  const safeInput = Math.max(0, Math.round(inputTokens));
+  const safeOutput = Math.max(0, Math.round(outputTokens));
+  const estimatedCostUsd = estimateCostUsd(model, safeInput, safeOutput);
 
-  if (error) {
-    // Fail open if usage_logs migration hasn't been applied yet so app stays usable.
+  const { data, error } = await supabase.rpc("consume_rate_limit", {
+    p_operation: operation,
+    p_model: model,
+    p_input_tokens: safeInput,
+    p_output_tokens: safeOutput,
+    p_estimated_cost_usd: estimatedCostUsd,
+  });
+
+  const row = Array.isArray(data)
+    ? (data[0] as ConsumeRateLimitRow | undefined)
+    : (data as ConsumeRateLimitRow | null);
+
+  if (error || !row) {
     return {
-      allowed: true,
-      remaining: RATE_LIMITS[operation].maxRequests,
+      allowed: false,
+      remaining: 0,
       retryAfterSeconds: 0,
+      logId: null,
+      error:
+        error?.message ||
+        "Rate-limit check failed. Ensure 0008_atomic_rate_limit.sql is applied.",
     };
   }
 
-  return evaluateRateLimitWindow(count ?? 0, operation);
+  return {
+    allowed: Boolean(row.allowed),
+    remaining: Number(row.remaining ?? 0),
+    retryAfterSeconds: Number(row.retry_after_seconds ?? 0),
+    logId: row.log_id ?? null,
+  };
 }
 
-export async function logTokenUsage(params: {
+export async function updateTokenUsage(params: {
   supabase: SupabaseClient;
-  userId: string;
-  operation: UsageOperation;
+  logId: string | null;
   model: string;
   inputTokens: number;
   outputTokens: number;
 }): Promise<void> {
-  const { supabase, userId, operation, model, inputTokens, outputTokens } =
-    params;
+  const { supabase, logId, model, inputTokens, outputTokens } = params;
+  if (!logId) return;
 
-  const estimatedCostUsd = estimateCostUsd(model, inputTokens, outputTokens);
+  const safeInput = Math.max(0, Math.round(inputTokens));
+  const safeOutput = Math.max(0, Math.round(outputTokens));
+  const estimatedCostUsd = estimateCostUsd(model, safeInput, safeOutput);
 
-  await supabase.from("usage_logs").insert({
-    user_id: userId,
-    operation,
-    model,
-    input_tokens: Math.max(0, Math.round(inputTokens)),
-    output_tokens: Math.max(0, Math.round(outputTokens)),
-    estimated_cost_usd: estimatedCostUsd,
-  });
+  await supabase
+    .from("usage_logs")
+    .update({
+      input_tokens: safeInput,
+      output_tokens: safeOutput,
+      estimated_cost_usd: estimatedCostUsd,
+    })
+    .eq("id", logId);
 }
 
 export interface UsageSummaryData {

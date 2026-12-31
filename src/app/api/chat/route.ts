@@ -14,7 +14,11 @@ import {
   hasSufficientEvidence,
   REFUSAL_MESSAGE,
 } from "@/lib/rag/prompt";
-import { checkUserRateLimit, logTokenUsage } from "@/lib/rate-limit";
+import {
+  consumeRateLimit,
+  updateTokenUsage,
+  validateQueryLength,
+} from "@/lib/rate-limit";
 
 export async function POST(request: NextRequest) {
   const supabase = await createSupabaseServerClient();
@@ -31,24 +35,6 @@ export async function POST(request: NextRequest) {
 
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
-  const rateLimit = await checkUserRateLimit({
-    supabase,
-    userId: user.id,
-    operation: "chat",
-  });
-
-  if (!rateLimit.allowed) {
-    return NextResponse.json(
-      {
-        error: `Rate limit reached. Please wait ${rateLimit.retryAfterSeconds}s before asking another question.`,
-      },
-      {
-        status: 429,
-        headers: { "Retry-After": String(rateLimit.retryAfterSeconds) },
-      }
-    );
   }
 
   if (!process.env.GOOGLE_GENERATIVE_AI_API_KEY?.trim()) {
@@ -92,6 +78,11 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  const lengthCheck = validateQueryLength(question);
+  if (!lengthCheck.ok) {
+    return NextResponse.json({ error: lengthCheck.error }, { status: 400 });
+  }
+
   if (!isCrossDoc) {
     const { data: doc, error: docError } = await supabase
       .from("documents")
@@ -112,6 +103,28 @@ export async function POST(request: NextRequest) {
         { status: 409 }
       );
     }
+  }
+
+  const rateLimit = await consumeRateLimit({
+    supabase,
+    operation: "chat",
+    model: CHAT_MODEL_ID,
+  });
+
+  if (rateLimit.error) {
+    return NextResponse.json({ error: rateLimit.error }, { status: 503 });
+  }
+
+  if (!rateLimit.allowed) {
+    return NextResponse.json(
+      {
+        error: `Rate limit reached. Please wait ${rateLimit.retryAfterSeconds}s before asking another question.`,
+      },
+      {
+        status: 429,
+        headers: { "Retry-After": String(rateLimit.retryAfterSeconds) },
+      }
+    );
   }
 
   let conversationId = requestedConversationId;
@@ -172,10 +185,9 @@ export async function POST(request: NextRequest) {
       refused: true,
     });
 
-    await logTokenUsage({
+    await updateTokenUsage({
       supabase,
-      userId: user.id,
-      operation: "chat",
+      logId: rateLimit.logId,
       model: CHAT_MODEL_ID,
       inputTokens: Math.ceil(question.length / 4),
       outputTokens: 0,
@@ -266,10 +278,9 @@ export async function POST(request: NextRequest) {
         }
 
         const usage = await result.usage;
-        await logTokenUsage({
+        await updateTokenUsage({
           supabase,
-          userId: user.id,
-          operation: "chat",
+          logId: rateLimit.logId,
           model: CHAT_MODEL_ID,
           inputTokens: usage.inputTokens ?? 0,
           outputTokens: usage.outputTokens ?? 0,

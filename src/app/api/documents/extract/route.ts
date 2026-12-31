@@ -3,7 +3,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { extractTextFromBuffer } from "@/lib/rag/extract";
 import { chunkPages, estimateTokenCount } from "@/lib/rag/chunk";
 import { EMBEDDING_MODEL_ID, embedTexts } from "@/lib/rag/embed";
-import { checkUserRateLimit, logTokenUsage } from "@/lib/rate-limit";
+import { consumeRateLimit, updateTokenUsage } from "@/lib/rate-limit";
 import type { AllowedFileType } from "@/lib/uploads/validation";
 
 export async function POST(request: NextRequest) {
@@ -21,22 +21,6 @@ export async function POST(request: NextRequest) {
 
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
-  const rateLimit = await checkUserRateLimit({
-    supabase,
-    userId: user.id,
-    operation: "embed",
-  });
-
-  if (!rateLimit.allowed) {
-    return NextResponse.json(
-      { error: "Daily document indexing limit reached. Try again later." },
-      {
-        status: 429,
-        headers: { "Retry-After": String(rateLimit.retryAfterSeconds) },
-      }
-    );
   }
 
   let body: { documentId?: unknown };
@@ -63,6 +47,26 @@ export async function POST(request: NextRequest) {
 
   if (fetchError || !doc) {
     return NextResponse.json({ error: "Document not found." }, { status: 404 });
+  }
+
+  const rateLimit = await consumeRateLimit({
+    supabase,
+    operation: "embed",
+    model: EMBEDDING_MODEL_ID,
+  });
+
+  if (rateLimit.error) {
+    return NextResponse.json({ error: rateLimit.error }, { status: 503 });
+  }
+
+  if (!rateLimit.allowed) {
+    return NextResponse.json(
+      { error: "Daily document indexing limit reached. Try again later." },
+      {
+        status: 429,
+        headers: { "Retry-After": String(rateLimit.retryAfterSeconds) },
+      }
+    );
   }
 
   await supabase
@@ -140,10 +144,9 @@ export async function POST(request: NextRequest) {
         0
       );
 
-      await logTokenUsage({
+      await updateTokenUsage({
         supabase,
-        userId: user.id,
-        operation: "embed",
+        logId: rateLimit.logId,
         model: EMBEDDING_MODEL_ID,
         inputTokens: totalTokens,
         outputTokens: 0,
